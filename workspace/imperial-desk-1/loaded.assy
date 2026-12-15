@@ -1,0 +1,22 @@
+# The desk with a steel block set on the middle of its top: what its
+# simulation asks it to hold (see 'imperial-desk-1/loaded' in partcad.yaml).
+#
+# The desk is 'imperial-desk-1/unfastened', every piece of it where the desk
+# puts it and each a body of its own, at the size this scene is asked for. The
+# desk's origin is the corner of the floor under its top's front left corner,
+# 2 in. out from the legs (see 'imperial-desk-1.assy'), so the middle of the
+# top is half its length and half its width in from there, less that overhang,
+# and its height up. The block stands there on its bottom face.
+{% set inch = 25.4 %}
+{% set overhang = 2.0 %}
+links:
+  - scene: imperial-desk-1/unfastened
+    name: desk
+    params:
+      length: {{ param_length }}
+      width: {{ param_width }}
+      height: {{ param_height }}
+
+  - part: steel-block
+    name: block
+    location: [[{{ (param_length / 2 - overhang) * inch }}, {{ (param_width / 2 - overhang) * inch }}, {{ param_height * inch }}], [0, 0, 1], 0]

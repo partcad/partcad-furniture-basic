@@ -17,6 +17,22 @@ partcad: ">=0.8.167"  # 'map:' on parts, and enrich port expressions over 'with'
 {% set lumber_stock = "//pub/svc/commerce/homedepot:lumber/" %}
 {% set plywood_stock = "//pub/svc/commerce/homedepot:plywood/23-32x4x8" %}
 {% endif %}
+#
+# From 0.10.43 each piece is also made of a wood: the frame of Douglas
+# fir-larch and the top of southern yellow pine plywood, from
+# //pub/std/manufacturing/material/wood. The stores say which wood each of their
+# products is, so the stock names the wood as well as the size - an 8 ft. 4x4 of
+# Douglas fir-larch - and is bought from whichever store sells that. Both do.
+{% set by_species = by_size and partcad_version_at_least("0.10.43") %}
+{% set WOOD = "//pub/std/manufacturing/material/wood:" %}
+{% set framing = WOOD ~ "douglas-fir-larch" %}
+{% set panel = WOOD ~ "southern-yellow-pine-plywood" %}
+{% macro of(wood) %}{% if by_species %};material={{ wood }}{% endif %}{% endmacro %}
+{% macro made_of(wood) %}
+{% if by_species %}
+      material: "{{ wood }}"
+{% endif %}
+{% endmacro %}
 name: //pub/furniture/workspace/basic
 desc: Basic furniture for low demand workspace environments
 
@@ -36,6 +52,26 @@ docs:
     (This is PartCAD 0.10.8 and later. An older PartCAD cuts the desk from
     Home Depot's products and buys it there.)
 
+    Every component is made of a wood, too
+    (`//pub/std/manufacturing/material/wood`): the legs and the aprons of
+    Douglas fir-larch, and the top of southern yellow pine plywood. That is
+    the colour they are drawn in, what they weigh - 41 kg for the desk, before
+    its screws - and which wood the stock is: the stores say which wood each of
+    their products is, so a component is cut from an 8 ft. 4x4 *of Douglas
+    fir-larch*, and is bought where that is sold. Both stores sell all three.
+    (PartCAD 0.10.43 and later.)
+
+    ### Does it hold together?
+
+    `imperial-desk-1/loaded` asks a physics engine (MuJoCo, through
+    `//pub/feature/simulate/mujoco`) whether the desk stays where it stands
+    with a 111 kg steel block on the middle of its top. It is asked of the
+    desk's pieces as a scene, `imperial-desk-1/unfastened` - in an assembly
+    everything is attached, so the whole desk would be one rigid body - and
+    without the screws, since no engine models what a screw does. It fails,
+    as it is expected to: the top and the block stay on the legs, but nothing
+    holds the aprons, which slide down from between the legs.
+
   usage: |
     The bill of materials of the desk, with the lumber and the screws it is
     made of, is [imperial-desk-1.md](imperial-desk-1.md). The assembly
@@ -48,6 +84,7 @@ docs:
     pc inspect :imperial-desk-1
     pc inspect -p length=60 -p width=30 -p height=30 :imperial-desk-1
     pc qual test -f manufacturability :imperial-desk-1
+    pc qual test --simulation -S imperial-desk-1/loaded    # fails: see above
     pc supply quote --provider //pub/svc/commerce/homedepot:homedepot :imperial-desk-1
     pc supply quote --provider //pub/svc/commerce/lowes:lowes :imperial-desk-1
     ```
@@ -81,6 +118,7 @@ parts:
       width: 4
       height: 4
       length: 29.28125
+{{ made_of(framing) }}
     # Where it is joined, named after corners of the post (see 'cuboid' in
     # //pub/std/imperial/dimensional-lumber). The X = 0 and Z = 0 faces are the
     # outside of the desk, and the aprons meet the other two flush with them
@@ -91,7 +129,7 @@ parts:
       rail-b: [z1-x0-y1]
     manufacturing:
       method: subtractive
-      source: "{{ lumber_stock }}4x4x8"
+      source: "{{ lumber_stock }}4x4x8{{ of(framing) }}"
       cut:
         # The saw travels along the post, pointing at the offcut...
         toolAxis: +Y
@@ -112,6 +150,7 @@ parts:
       width: 6
       height: 2
       length: 25
+{{ made_of(framing) }}
     # Its two ends, by the corners of one long edge: the top outside one, once
     # it is on edge between two legs.
     map:
@@ -119,7 +158,7 @@ parts:
       end-b: [y1-x0-z0]
     manufacturing:
       method: subtractive
-      source: "{{ lumber_stock }}2x6x8"
+      source: "{{ lumber_stock }}2x6x8{{ of(framing) }}"
       cut:
         toolAxis: +Y
         cuts:
@@ -133,12 +172,13 @@ parts:
       width: 6
       height: 2
       length: 61
+{{ made_of(framing) }}
     map:
       end-a: [y0-x0-z0]
       end-b: [y1-x0-z0]
     manufacturing:
       method: subtractive
-      source: "{{ lumber_stock }}2x6x8"
+      source: "{{ lumber_stock }}2x6x8{{ of(framing) }}"
       cut:
         toolAxis: +Y
         cuts:
@@ -154,6 +194,7 @@ parts:
       width: 36
       length: 72
       thickness: 0.75
+{{ made_of(panel) }}
     # Where the legs go: 2 in. in from two corners of the underside, along
     # both edges. The front of the desk is the panel's X = 0 edge and its left
     # the Y = length one.
@@ -168,13 +209,30 @@ parts:
         moveY: 50.8
     manufacturing:
       method: subtractive
-      source: "{{ plywood_stock }}"
+      source: "{{ plywood_stock }}{{ of(panel) }}"
       cut:
         cuts:
           - toolAxis: +X
             length: $width in
           - toolAxis: +Y
             length: $length in
+
+{% if by_species %}
+  # The load the desk's simulation sets on its top (see 'scenes:' below).
+  steel-block:
+    desc: >
+      A 12 x 12 x 6 in. block of mild steel, 111 kg (245 lb): a load to test
+      the desk with, and not part of it
+    type: basic
+    cuboid: [304.8, 304.8, 152.4]
+    # Standing on its bottom face, which is centred on the origin.
+    offset: [[0, 0, 76.2], [0, 0, 1], 0]
+    manufacturable: false
+    parameters:
+      material:
+        type: string
+        default: //pub/std/manufacturing/material/metal:steel-1018
+{% endif %}
 
 assemblies:
   imperial-desk-1:
@@ -224,6 +282,111 @@ assemblies:
       leg-top: [leg-1, top]
       rail-1: [leg-1, rail-b]
       rail-2: [leg-2, rail-a]
+
+{% if by_species %}
+# Whether the desk holds together, asked of a physics engine.
+#
+# The question is put to the desk's pieces, not to the assembly. Everything in
+# an assembly is attached to it - a simulation makes the whole desk one rigid
+# body, which could not come apart whatever held it - while every element of a
+# scene is a body of its own, held where it is by nothing but what it rests on.
+# So 'imperial-desk-1/unfastened' is the desk as a scene: the same ASSY files,
+# the same pieces in the same places, and no screws, because no engine models
+# what a screw does (it would set them loose inside the wood instead).
+# 'imperial-desk-1/loaded' sets a steel block on the middle of its top, and
+# claims that nothing moves.
+#
+# It does not hold, and is expected not to: nothing joins the aprons to the
+# legs. The top and the block stay on the four legs, but each apron, wedged
+# between two legs by nothing but its own snug fit, slides down from between
+# them - in MuJoCo, 4 to 6 cm in the ten seconds it is run for, and on. The
+# claim is what the desk has to do; modelling what fastens it is what would
+# make it pass. Run it with:
+#
+#   pc qual test --simulation -S imperial-desk-1/loaded
+#
+# PartCAD 0.10.43 is the release that has both: a scene's elements as bodies
+# of their own, and 'qual: sim:'. The steel block is with the parts above.
+scenes:
+  imperial-desk-1/unfastened:
+    type: assy
+    path: imperial-desk-1.assy
+    desc: >
+      The desk's pieces, where the desk puts them and without the screws that
+      hold them: each a body of its own, held by nothing but what it rests on
+    parameters:
+      length:
+        type: float
+        desc: The length of the top, in inches (at most 96)
+        default: 72
+      width:
+        type: float
+        desc: The depth of the top, in inches (at most 48)
+        default: 36
+      height:
+        type: float
+        desc: The height of the top surface off the floor, in inches
+        default: 30
+
+  imperial-desk-1/side/unfastened:
+    type: assy
+    path: imperial-desk-1/side.assy
+    desc: An end frame's pieces, where the frame puts them and without its screws
+    parameters:
+      leg:
+        type: float
+        desc: The length of the legs, in inches
+        default: 29.28125
+      apron:
+        type: float
+        desc: The length of the apron between them, in inches
+        default: 25
+    map:
+      leg-top: [leg-1, top]
+      rail-1: [leg-1, rail-b]
+      rail-2: [leg-2, rail-a]
+
+  imperial-desk-1/loaded:
+    type: assy
+    desc: >
+      The desk's pieces, unfastened, with a 111 kg steel block set on the
+      middle of the top
+    parameters:
+      length:
+        type: float
+        desc: The length of the top, in inches (at most 96)
+        default: 72
+      width:
+        type: float
+        desc: The depth of the top, in inches (at most 48)
+        default: 36
+      height:
+        type: float
+        desc: The height of the top surface off the floor, in inches
+        default: 30
+    qual:
+      sim:
+        holds-a-steel-block:
+          desc: |
+            The desk stays where it stands with a 111 kg steel block on the
+            middle of its top: no piece of it, and not the block, moves an inch.
+            Expected to fail: nothing fastens the pieces together, so the
+            aprons slide down from between the legs.
+          path: //pub/feature/simulate/mujoco:mujoco
+          # The desk stands on the floor as it is drawn: its feet are at Z = 0.
+          offset: [[0, 0, 0], [0, 0, 1], 0]
+          # What the plugin reports is where every body was when the world
+          # started and ten seconds later, in millimetres. A frame that holds
+          # settles a few millimetres into the floor and under the block, as
+          # the legs, the top and the block do here; an apron that nothing
+          # holds slides on down, 42 to 56 mm here. So: no body moved 25 mm,
+          # an inch, in any direction.
+          validation: |
+            len(before["bodies"]) > 0 and max(
+                sum((a - b) ** 2 for a, b in zip(after["bodies"][name]["pos"], before["bodies"][name]["pos"])) ** 0.5
+                for name in before["bodies"]
+            ) < 25.0
+{% endif %}
 
 render:
   readme:

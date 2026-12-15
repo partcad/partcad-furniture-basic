@@ -14,6 +14,16 @@ description: |
 # is the side and the end a drawing of it is looked at from. The two ends are the
 # same frame (see 'imperial-desk-1/side'), the right one turned half a turn.
 {% set inch = 25.4 %}
+{#- The desk is also a scene, 'imperial-desk-1/unfastened': the same pieces in
+    the same places, for a simulation to ask what holds the desk together. In a
+    scene every piece is a body of its own and nothing attaches it to the next,
+    where in an assembly they are all one; and no physics engine models what a
+    screw does, so the scene leaves the screws out rather than set them loose
+    inside the wood. Its end frames are the scene of the end frame, for the same
+    reason. Told apart by its name, which is all that differs. -#}
+{% set unfastened = name.split(";")[0].endswith("/unfastened") %}
+{% set frame_kind = "scene" if unfastened else "assembly" %}
+{% set frame = "imperial-desk-1/side/unfastened" if unfastened else "imperial-desk-1/side" %}
 {% set inset = 2.0 %}                    {# how far the legs sit in from the edge of the top, as its 'map:' says #}
 {% set top_thickness = 0.75 - 1/32 %}    {# 3/4 in. nominal plywood #}
 {% set post = 3.5 %}                     {# a 4x4 #}
@@ -38,6 +48,7 @@ description: |
 {% set timber_screw = "//pub/svc/commerce/homedepot:screws/sdws22600db" %}
 {% set wood_screw = "//pub/svc/commerce/homedepot:screws/spax-8x2" %}
 {% macro screw(part, name, apron, port, from_edge, drive, through, description=None) %}
+{% if not unfastened %}
   - part: {{ part }}
     name: {{ name }}
     {% if description %}
@@ -55,6 +66,7 @@ description: |
       how:
         # Driven with an impact driver; it cuts its own thread.
         selfScrew: true
+{% endif %}
 {% endmacro %}
 {#- Two screws through a leg into the end of a long apron, 2 in. and 4-1/2 in.
     below the top: between the two that hold the side apron, which are 1 in.
@@ -66,7 +78,7 @@ description: |
 
 location: [[0, 0, 0], [1, 1, 1], 120]
 links:
-  - assembly: imperial-desk-1/side
+  - {{ frame_kind }}: {{ frame }}
     name: left-side
     description: >-
       Stand an end frame on its feet, with its outside face (the one the apron
@@ -88,9 +100,11 @@ links:
       with: end-b
       name: left-side
       to: rail-1
+{% if not unfastened %}
       how:
         # Set against it by hand.
         pushForceMax: 20
+{% endif %}
 {{ end_screws("front-apron", "left", "y1-x0", "left-side", "Drive two screws through the leg, from the outside of the desk, into the end of the apron, 2 in. and 4-1/2 in. below the top and 3/4 in. in from the front.") }}
 
   - part: long-apron
@@ -104,14 +118,16 @@ links:
       with: end-a
       name: left-side
       to: rail-2
+{% if not unfastened %}
       how:
         # Set against it by hand.
         pushForceMax: 20
+{% endif %}
 {{ end_screws("back-apron", "left", "y0-x0", "left-side", "Screw it on the same way.") }}
 
   # The right end goes on the far ends of the long aprons: it is placed by the
   # back one, and meets the front one there too.
-  - assembly: imperial-desk-1/side
+  - {{ frame_kind }}: {{ frame }}
     name: right-side
     description: >-
       Stand the other end frame against the free ends of the long aprons, with
@@ -123,9 +139,11 @@ links:
       with: rail-1
       name: back-apron
       to: end-b
+{% if not unfastened %}
       how:
         # Set against them by hand.
         pushForceMax: 20
+{% endif %}
     alsoConnectPorts:
       with: rail-2
       name: front-apron
@@ -147,9 +165,11 @@ links:
       with: front-left-leg
       name: left-side
       to: leg-top
+{% if not unfastened %}
       how:
         # Laid on by hand.
         pushForceMax: 20
+{% endif %}
     alsoConnectPorts:
       with: back-right-leg
       name: right-side

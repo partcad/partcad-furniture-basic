@@ -40,9 +40,9 @@ What the manufactured parts are made from: one piece for each part made from it.
 
 | Stock | Count | For | Description |
 | --- | ---: | --- | --- |
-| lumber/2x6x8 | 4 | side-apron;length=25.0, long-apron;length=61.0 | 2x6, 8 ft. (1-1/2 x 5-1/2 x 96 in.) |
-| lumber/4x4x8 | 4 | leg;length=29.28125 | 4x4, 8 ft. (3-1/2 x 3-1/2 x 96 in.) |
-| plywood/3-4x4x8 | 1 | top;length=72,width=36 | 3/4 in. plywood, 4 x 8 ft. (sold as 23/32 in.; 23/32 x 48 x 96 in.) |
+| lumber/2x6x8;material=//pub/std/manufacturing/material/wood:douglas-fir-larch | 4 | side-apron;length=25.0, long-apron;length=61.0 | 2x6, 8 ft. (1-1/2 x 5-1/2 x 96 in.) |
+| lumber/4x4x8;material=//pub/std/manufacturing/material/wood:douglas-fir-larch | 4 | leg;length=29.28125 | 4x4, 8 ft. (3-1/2 x 3-1/2 x 96 in.) |
+| plywood/3-4x4x8;material=//pub/std/manufacturing/material/wood:southern-yellow-pine-plywood | 1 | top;length=72,width=36 | 3/4 in. plywood, 4 x 8 ft. (sold as 23/32 in.; 23/32 x 48 x 96 in.) |
 
 <br/><br/>
 

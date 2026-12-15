@@ -13,6 +13,28 @@ exactly the component. The size is nobody's product: both stores, which
 this package lists as its suppliers, publish an alias of it with their own
 SKU, and the lumber is bought from whichever store is asked, as that
 store's SKU. The screws are Home Depot's, and Lowe's sells the same ones.
+(This is PartCAD 0.10.8 and later. An older PartCAD cuts the desk from
+Home Depot's products and buys it there.)
+
+Every component is made of a wood, too
+(`//pub/std/manufacturing/material/wood`): the legs and the aprons of
+Douglas fir-larch, and the top of southern yellow pine plywood. That is
+the colour they are drawn in, what they weigh - 41 kg for the desk, before
+its screws - and which wood the stock is: the stores say which wood each of
+their products is, so a component is cut from an 8 ft. 4x4 *of Douglas
+fir-larch*, and is bought where that is sold. Both stores sell all three.
+(PartCAD 0.10.43 and later.)
+
+### Does it hold together?
+
+`imperial-desk-1/loaded` asks a physics engine (MuJoCo, through
+`//pub/feature/simulate/mujoco`) whether the desk stays where it stands
+with a 111 kg steel block on the middle of its top. It is asked of the
+desk's pieces as a scene, `imperial-desk-1/unfastened` - in an assembly
+everything is attached, so the whole desk would be one rigid body - and
+without the screws, since no engine models what a screw does. It fails,
+as it is expected to: the top and the block stay on the legs, but nothing
+holds the aprons, which slide down from between the legs.
 
 
 ## Usage
@@ -27,6 +49,7 @@ with the rest (or `pc render -t html -a :imperial-desk-1` for a web page).
 pc inspect :imperial-desk-1
 pc inspect -p length=60 -p width=30 -p height=30 :imperial-desk-1
 pc qual test -f manufacturability :imperial-desk-1
+pc qual test --simulation -S imperial-desk-1/loaded    # fails: see above
 pc supply quote --provider //pub/svc/commerce/homedepot:homedepot :imperial-desk-1
 pc supply quote --provider //pub/svc/commerce/lowes:lowes :imperial-desk-1
 ```
@@ -63,6 +86,45 @@ where it is cheaper.
 </td>
 </tr></table>
 
+## Scenes
+
+### imperial-desk-1/loaded
+<table><tr>
+<td valign=top><a href="imperial-desk-1/loaded.assy"><img src="././imperial-desk-1/loaded.svg" alt="imperial-desk-1/loaded" style="width: auto; height: auto; max-width: 200px; max-height: 200px;"></a></td>
+<td valign=top>The desk's pieces, unfastened, with a 111 kg steel block set on the middle of the top
+</td>
+<td valign=top>Parameters:<br/><ul>
+<li>length: 72</li>
+<li>width: 36</li>
+<li>height: 30</li>
+</ul>
+</td>
+</tr></table>
+
+### imperial-desk-1/side/unfastened
+<table><tr>
+<td valign=top><a href="imperial-desk-1/side.assy"><img src="././imperial-desk-1/side/unfastened.svg" alt="imperial-desk-1/side/unfastened" style="width: auto; height: auto; max-width: 200px; max-height: 200px;"></a></td>
+<td valign=top>An end frame's pieces, where the frame puts them and without its screws</td>
+<td valign=top>Parameters:<br/><ul>
+<li>leg: 29.28125</li>
+<li>apron: 25</li>
+</ul>
+</td>
+</tr></table>
+
+### imperial-desk-1/unfastened
+<table><tr>
+<td valign=top><a href="imperial-desk-1.assy"><img src="././imperial-desk-1/unfastened.svg" alt="imperial-desk-1/unfastened" style="width: auto; height: auto; max-width: 200px; max-height: 200px;"></a></td>
+<td valign=top>The desk's pieces, where the desk puts them and without the screws that hold them: each a body of its own, held by nothing but what it rests on
+</td>
+<td valign=top>Parameters:<br/><ul>
+<li>length: 72</li>
+<li>width: 36</li>
+<li>height: 30</li>
+</ul>
+</td>
+</tr></table>
+
 ## Parts
 
 ### leg
@@ -80,6 +142,10 @@ where it is cheaper.
 </li>
 <li>length: 29.28125</li>
 <li>tolerance: 1.6</li>
+<li>material: <ul>
+<li><b>//pub/std/manufacturing/material/wood:douglas-fir-larch</b></li>
+<li>//pub/std/manufacturing/material/wood:hem-fir</li><li>//pub/std/manufacturing/material/wood:spruce-pine-fir</li><li>//pub/std/manufacturing/material/wood:southern-yellow-pine</li><li>//pub/std/manufacturing/material/wood:redwood</li><li>//pub/std/manufacturing/material/wood:western-red-cedar</li><li>//pub/std/manufacturing/material/wood:ponderosa-pine</li><li>//pub/std/manufacturing/material/wood:eastern-white-pine</li></ul>
+</li>
 </ul>
 </td>
 </tr></table>
@@ -99,6 +165,10 @@ where it is cheaper.
 </li>
 <li>length: 61.0</li>
 <li>tolerance: 1.6</li>
+<li>material: <ul>
+<li><b>//pub/std/manufacturing/material/wood:douglas-fir-larch</b></li>
+<li>//pub/std/manufacturing/material/wood:hem-fir</li><li>//pub/std/manufacturing/material/wood:spruce-pine-fir</li><li>//pub/std/manufacturing/material/wood:southern-yellow-pine</li><li>//pub/std/manufacturing/material/wood:redwood</li><li>//pub/std/manufacturing/material/wood:western-red-cedar</li><li>//pub/std/manufacturing/material/wood:ponderosa-pine</li><li>//pub/std/manufacturing/material/wood:eastern-white-pine</li></ul>
+</li>
 </ul>
 </td>
 </tr></table>
@@ -118,6 +188,21 @@ where it is cheaper.
 </li>
 <li>length: 25.0</li>
 <li>tolerance: 1.6</li>
+<li>material: <ul>
+<li><b>//pub/std/manufacturing/material/wood:douglas-fir-larch</b></li>
+<li>//pub/std/manufacturing/material/wood:hem-fir</li><li>//pub/std/manufacturing/material/wood:spruce-pine-fir</li><li>//pub/std/manufacturing/material/wood:southern-yellow-pine</li><li>//pub/std/manufacturing/material/wood:redwood</li><li>//pub/std/manufacturing/material/wood:western-red-cedar</li><li>//pub/std/manufacturing/material/wood:ponderosa-pine</li><li>//pub/std/manufacturing/material/wood:eastern-white-pine</li></ul>
+</li>
+</ul>
+</td>
+</tr></table>
+
+### steel-block
+<table><tr>
+<td valign=top><img src="././steel-block.svg" alt="steel-block" style="width: auto; height: auto; max-width: 200px; max-height: 200px;"></td>
+<td valign=top>A 12 x 12 x 6 in. block of mild steel, 111 kg (245 lb): a load to test the desk with, and not part of it
+</td>
+<td valign=top>Parameters:<br/><ul>
+<li>material: //pub/std/manufacturing/material/metal:steel-1018</li>
 </ul>
 </td>
 </tr></table>
@@ -131,6 +216,10 @@ where it is cheaper.
 <li>length: 72.0</li>
 <li>thickness: 0.75</li>
 <li>tolerance: 0.8</li>
+<li>material: <ul>
+<li><b>//pub/std/manufacturing/material/wood:southern-yellow-pine-plywood</b></li>
+<li>//pub/std/manufacturing/material/wood:douglas-fir-plywood</li></ul>
+</li>
 </ul>
 </td>
 </tr></table>
