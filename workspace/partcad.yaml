@@ -70,7 +70,18 @@ docs:
     everything is attached, so the whole desk would be one rigid body - and
     without the screws, since no engine models what a screw does. It fails,
     as it is expected to: the top and the block stay on the legs, but nothing
-    holds the aprons, which slide down from between the legs.
+    holds the aprons, which fall from between the legs to the floor. Each
+    piece slides at the friction of its wood (`mu`, 0.17 for planed softwood
+    in EN 1995-2), and its faces say how each was made - planed, sawn or
+    sanded.
+
+    What that leaves the top to do is asked of it as a stress analysis,
+    `holds-a-steel-block` under the top's `fea:`: the loads the simulation
+    measured on the top at its end - the block's weight on its middle, the
+    four legs under its corners - applied to the top alone, held where the
+    legs bear (CalculiX, through `//pub/feature/cae/calculix`). It fails too:
+    without its aprons, a 3/4 in. panel on four legs is stressed to almost
+    twice what APA allows plywood (7.8 MPa against 4.3), and sags 8 mm.
 
   usage: |
     The bill of materials of the desk, with the lumber and the screws it is
@@ -85,6 +96,7 @@ docs:
     pc inspect -p length=60 -p width=30 -p height=30 :imperial-desk-1
     pc qual test -f manufacturability :imperial-desk-1
     pc qual test --simulation -S imperial-desk-1/loaded    # fails: see above
+    pc cae fea -f holds-a-steel-block :top                 # fails: see above
     pc supply quote --provider //pub/svc/commerce/homedepot:homedepot :imperial-desk-1
     pc supply quote --provider //pub/svc/commerce/lowes:lowes :imperial-desk-1
     ```
@@ -207,6 +219,65 @@ parts:
         port: z0-x1-y0
         moveX: 50.8
         moveY: 50.8
+{% if by_species %}
+    # Where it is held and where it is loaded, for the analysis below: the four
+    # squares on its underside the legs bear on - each leg's top end, 2 in. in
+    # from two edges, centred 3-3/4 in. in - and the square on its upper face,
+    # in the middle, the steel block of 'imperial-desk-1/loaded' stands on.
+    # Sizes are the panel's own, in millimetres; its upper face is at its actual
+    # thickness, 1/32 in. under the nominal.
+    implements:
+      leg-seat:
+        front-left: [[95.25, "%length * 25.4 - 95.25%", 0], [1, 0, 0], 180]
+        front-right: [[95.25, 95.25, 0], [1, 0, 0], 180]
+        back-left: [["%width * 25.4 - 95.25%", "%length * 25.4 - 95.25%", 0], [1, 0, 0], 180]
+        back-right: [["%width * 25.4 - 95.25%", 95.25, 0], [1, 0, 0], 180]
+      block-pad: [["%width * 25.4 / 2%", "%length * 25.4 / 2%", "%(thickness - 0.03125) * 25.4%"], [0, 0, 1], 0]
+    # What the end of 'imperial-desk-1/loaded' does to the top: a stress
+    # analysis under the loads the simulation 'holds-a-steel-block' measured on
+    # it after ten seconds, in the top's own frame. By then the aprons that
+    # would stiffen it have fallen from under it, so the top is a 3/4 in.
+    # panel on four legs, with 111 kg on its middle. The legs' four contacts
+    # (292, 328, 332 and 307 N up) carry the block and the top's own weight
+    # (17.2 kg) to the floor; that is where it is held, and the block is where
+    # it is loaded.
+    #
+    # Its strength is what is asked: how far it sags is reported, not judged.
+    # A setting of the implementation behind every 'fea:' scenario below, as a
+    # scenario's own 'params:' cannot unset one.
+    cae:
+      fea:
+        max_displacement: null
+    fea:
+      holds-a-steel-block:
+        desc: >
+          At rest at the end of 'holds-a-steel-block': the steel block on its
+          middle, held up by the four legs alone
+        implementation: //pub/feature/cae/calculix:fea
+        # Where the load leaves it: the four legs' top ends.
+        fix: [leg-seat]
+        load:
+          # Where it enters: the block, as the run read it on the top - its
+          # weight, 1092 N, and what it pushed sideways as the frame settled.
+          block-pad: [48.04 N, -37.75 N, -1092 N]
+        # The top's own weight, and what its acceleration at that instant adds.
+        gravity: [0.4031, -0.3238, -9.811]
+        params:
+          # What the panel may be stressed to: APA's allowable bending stress
+          # for it (Fb, 1650 psi: a Group 1 face, S-2, dry; Y510 Table 3) on its
+          # effective section (KS, 0.389 in^3 per foot, Table 1), as a stress on
+          # the solid section the analysis meshes (2 x (23/32 in.)^2 per foot):
+          # 621 psi. Wood has no yield strength, and this is a design value
+          # already, so it is not divided by a safety factor again.
+          yield_strength: 4.28e+6
+          safety_factor: 1.0
+          # Elements 2% of the top's length, 37 mm: the sag at 1% differs by
+          # 0.02 mm. The peak stress does not settle - it is at the edge of a
+          # seat, which 'fix:' clamps, and a clamped edge is a singularity - but
+          # it is past the allowable at every mesh tried, 0.05 (4.65 MPa) to
+          # 0.01 (8.42 MPa).
+          mesh_size: 0.02
+{% endif %}
     manufacturing:
       method: subtractive
       source: "{{ plywood_stock }}{{ of(panel) }}"
@@ -284,6 +355,31 @@ assemblies:
       rail-2: [leg-2, rail-a]
 
 {% if by_species %}
+# The two places the top's analysis is held and loaded at (see 'top' above),
+# each a port drawn with the outline of what bears on it, so that what is held
+# and what is loaded is that area of the face rather than the whole face.
+sketches:
+  leg-end:
+    desc: The end of a 4x4 leg, 3-1/2 in. square
+    type: basic
+    square: 88.9
+  block-footprint:
+    desc: The footprint of the steel block, 12 in. square
+    type: basic
+    square: 304.8
+
+interfaces:
+  leg-seat:
+    desc: Where the top end of a leg bears on the underside of the top
+    ports:
+      seat:
+        sketch: leg-end
+  block-pad:
+    desc: Where the steel block stands on the top
+    ports:
+      pad:
+        sketch: block-footprint
+
 # Whether the desk holds together, asked of a physics engine.
 #
 # The question is put to the desk's pieces, not to the assembly. Everything in
@@ -297,10 +393,10 @@ assemblies:
 # claims that nothing moves.
 #
 # It does not hold, and is expected not to: nothing joins the aprons to the
-# legs. The top and the block stay on the four legs, but each apron, wedged
-# between two legs by nothing but its own snug fit, slides down from between
-# them - in MuJoCo, 4 to 6 cm in the ten seconds it is run for, and on. The
-# claim is what the desk has to do; modelling what fastens it is what would
+# legs. The top and the block stay on the four legs, but every apron, held
+# between two legs by nothing but friction at its ends, falls from between them
+# to the floor - 0.6 to 0.7 m in MuJoCo, within the ten seconds it is run for.
+# The claim is what the desk has to do; modelling what fastens it is what would
 # make it pass. Run it with:
 #
 #   pc qual test --simulation -S imperial-desk-1/loaded
@@ -371,7 +467,7 @@ scenes:
             The desk stays where it stands with a 111 kg steel block on the
             middle of its top: no piece of it, and not the block, moves an inch.
             Expected to fail: nothing fastens the pieces together, so the
-            aprons slide down from between the legs.
+            aprons fall from between the legs to the floor.
           path: //pub/feature/simulate/mujoco:mujoco
           # The desk stands on the floor as it is drawn: its feet are at Z = 0.
           offset: [[0, 0, 0], [0, 0, 1], 0]
@@ -379,8 +475,8 @@ scenes:
           # started and ten seconds later, in millimetres. A frame that holds
           # settles a few millimetres into the floor and under the block, as
           # the legs, the top and the block do here; an apron that nothing
-          # holds slides on down, 42 to 56 mm here. So: no body moved 25 mm,
-          # an inch, in any direction.
+          # holds falls to the floor, 604 to 731 mm here. So: no body moved
+          # 25 mm, an inch, in any direction.
           validation: |
             len(before["bodies"]) > 0 and max(
                 sum((a - b) ** 2 for a, b in zip(after["bodies"][name]["pos"], before["bodies"][name]["pos"])) ** 0.5

@@ -34,7 +34,18 @@ desk's pieces as a scene, `imperial-desk-1/unfastened` - in an assembly
 everything is attached, so the whole desk would be one rigid body - and
 without the screws, since no engine models what a screw does. It fails,
 as it is expected to: the top and the block stay on the legs, but nothing
-holds the aprons, which slide down from between the legs.
+holds the aprons, which fall from between the legs to the floor. Each
+piece slides at the friction of its wood (`mu`, 0.17 for planed softwood
+in EN 1995-2), and its faces say how each was made - planed, sawn or
+sanded.
+
+What that leaves the top to do is asked of it as a stress analysis,
+`holds-a-steel-block` under the top's `fea:`: the loads the simulation
+measured on the top at its end - the block's weight on its middle, the
+four legs under its corners - applied to the top alone, held where the
+legs bear (CalculiX, through `//pub/feature/cae/calculix`). It fails too:
+without its aprons, a 3/4 in. panel on four legs is stressed to almost
+twice what APA allows plywood (7.8 MPa against 4.3), and sags 8 mm.
 
 
 ## Usage
@@ -50,6 +61,7 @@ pc inspect :imperial-desk-1
 pc inspect -p length=60 -p width=30 -p height=30 :imperial-desk-1
 pc qual test -f manufacturability :imperial-desk-1
 pc qual test --simulation -S imperial-desk-1/loaded    # fails: see above
+pc cae fea -f holds-a-steel-block :top                 # fails: see above
 pc supply quote --provider //pub/svc/commerce/homedepot:homedepot :imperial-desk-1
 pc supply quote --provider //pub/svc/commerce/lowes:lowes :imperial-desk-1
 ```
@@ -146,6 +158,7 @@ where it is cheaper.
 <li><b>//pub/std/manufacturing/material/wood:douglas-fir-larch</b></li>
 <li>//pub/std/manufacturing/material/wood:hem-fir</li><li>//pub/std/manufacturing/material/wood:spruce-pine-fir</li><li>//pub/std/manufacturing/material/wood:southern-yellow-pine</li><li>//pub/std/manufacturing/material/wood:redwood</li><li>//pub/std/manufacturing/material/wood:western-red-cedar</li><li>//pub/std/manufacturing/material/wood:ponderosa-pine</li><li>//pub/std/manufacturing/material/wood:eastern-white-pine</li></ul>
 </li>
+<li>finishes: True</li>
 </ul>
 </td>
 </tr></table>
@@ -169,6 +182,7 @@ where it is cheaper.
 <li><b>//pub/std/manufacturing/material/wood:douglas-fir-larch</b></li>
 <li>//pub/std/manufacturing/material/wood:hem-fir</li><li>//pub/std/manufacturing/material/wood:spruce-pine-fir</li><li>//pub/std/manufacturing/material/wood:southern-yellow-pine</li><li>//pub/std/manufacturing/material/wood:redwood</li><li>//pub/std/manufacturing/material/wood:western-red-cedar</li><li>//pub/std/manufacturing/material/wood:ponderosa-pine</li><li>//pub/std/manufacturing/material/wood:eastern-white-pine</li></ul>
 </li>
+<li>finishes: True</li>
 </ul>
 </td>
 </tr></table>
@@ -192,6 +206,7 @@ where it is cheaper.
 <li><b>//pub/std/manufacturing/material/wood:douglas-fir-larch</b></li>
 <li>//pub/std/manufacturing/material/wood:hem-fir</li><li>//pub/std/manufacturing/material/wood:spruce-pine-fir</li><li>//pub/std/manufacturing/material/wood:southern-yellow-pine</li><li>//pub/std/manufacturing/material/wood:redwood</li><li>//pub/std/manufacturing/material/wood:western-red-cedar</li><li>//pub/std/manufacturing/material/wood:ponderosa-pine</li><li>//pub/std/manufacturing/material/wood:eastern-white-pine</li></ul>
 </li>
+<li>finishes: True</li>
 </ul>
 </td>
 </tr></table>
@@ -220,8 +235,23 @@ where it is cheaper.
 <li><b>//pub/std/manufacturing/material/wood:southern-yellow-pine-plywood</b></li>
 <li>//pub/std/manufacturing/material/wood:douglas-fir-plywood</li></ul>
 </li>
+<li>finishes: True</li>
 </ul>
 </td>
+</tr></table>
+
+## Sketches
+
+### block-footprint
+<table><tr>
+<td valign=top><img src="././block-footprint.svg" alt="block-footprint" style="width: auto; height: auto; max-width: 200px; max-height: 200px;"></td>
+<td valign=top>The footprint of the steel block, 12 in. square</td>
+</tr></table>
+
+### leg-end
+<table><tr>
+<td valign=top><img src="././leg-end.svg" alt="leg-end" style="width: auto; height: auto; max-width: 200px; max-height: 200px;"></td>
+<td valign=top>The end of a 4x4 leg, 3-1/2 in. square</td>
 </tr></table>
 
 <br/><br/>
