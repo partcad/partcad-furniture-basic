@@ -53,9 +53,9 @@ objects:
       cad: passed
   imperial-desk-1:
     kind: assembly
-    hash: 15d4ead81a3197f68f371260ee938774b983ebfc3aff108075aa178871475b49
+    hash: bb1634c0d00da20a801bfc5587c37be3006865dcf7628873c9c0547864c6e35d
     dependencies:
-      //pub/furniture/workspace/basic:imperial-desk-1/side;apron=25.0,leg=29.28125: 030961250bf294e41af9fb5beca13bc44f7764cc4b6201e5e1f6f6fa4a9bdcc9
+      //pub/furniture/workspace/basic:imperial-desk-1/side;apron=25.0,leg=29.28125: b365dbd4fcf32ea88945737c99cc133af1877fa8d721c42bbc81e59668d86813
       //pub/furniture/workspace/basic:long-apron;length=61.0: cd8bcb0f6ee4ac016b97c9bfbeb2ae9eebea26fd6774502194ca3a0f23c94103
       //pub/furniture/workspace/basic:top;length=72,width=36: 8ebedd84132074ccdb1a41b63a32785c6f87fb0a05334941da89025ecca54993
       //pub/svc/commerce/homedepot:screws/sdws22600db: 092e5f177418e4a6bf5a77730470dea3929bfbc81c9c85ffcc32d1ea868ddd8a
@@ -94,9 +94,9 @@ objects:
       validity: not-applicable
   imperial-desk-1/loaded:
     kind: scene
-    hash: 0860c26bdf8382f473bd0b31a89746b17fcddf986948a597a2a4417496f5e543
+    hash: c92e34b398291fed7eb6f0291625ec5af645ba65888be11335a77922919f2c8f
     dependencies:
-      //pub/furniture/workspace/basic:imperial-desk-1/unfastened;height=30,length=72,width=36: c766d1fc474d4937710fc426de4bb2f003d6d94ca55e00f2ce1c119751df36fe
+      //pub/furniture/workspace/basic:imperial-desk-1/unfastened;height=30,length=72,width=36: 48fb4b1014a7e9ad9ae255484789c8148470cd683349a04dc29c7792f6a3b67c
       //pub/furniture/workspace/basic:steel-block: d6e6f7158b680690afda82e3e2063603d5de33e3a037208cb6d38451c3b5c14f
     verdict: failed
     tests:
@@ -132,10 +132,11 @@ objects:
       validity: not-applicable
   imperial-desk-1/side:
     kind: assembly
-    hash: 6c5ca67e1a635d076412e063af8bedd0356702e022a82d14cca923ef22a69a41
+    hash: 3658895b043932b32dc8e4a4e6c044f41e5ac3b917e6e2031828ccb981d7e986
     dependencies:
       //pub/furniture/workspace/basic:leg;length=29.28125: c9846c28a1c2f65d102ed0c65d9868ffc55bf0de23b298b6931dc457afbf3e7e
       //pub/furniture/workspace/basic:side-apron;length=25: 967f4d5236e6f8dcdc2bb4867b053574286669e78f59e7cdec50f8060e2f01f6
+      //pub/std/imperial/dimensional-lumber:cuboid: 5556d0747189d25be10bf98d0bad2e16e5ddfb476123f7df43e0a57090121191
       //pub/svc/commerce/homedepot:screws/sdws22600db: 092e5f177418e4a6bf5a77730470dea3929bfbc81c9c85ffcc32d1ea868ddd8a
     verdict: passed
     tests:
@@ -171,10 +172,11 @@ objects:
       validity: not-applicable
   imperial-desk-1/side/unfastened:
     kind: scene
-    hash: 7907c94d22068ddc3e3b20ba6caf440dcd88165353291a0b960a60def768afe2
+    hash: 976ede190fe944e0867d8c4d4d7ec3f8187d25328bb4b7759aea3378c2adf55f
     dependencies:
       //pub/furniture/workspace/basic:leg;length=29.28125: c9846c28a1c2f65d102ed0c65d9868ffc55bf0de23b298b6931dc457afbf3e7e
       //pub/furniture/workspace/basic:side-apron;length=25: 967f4d5236e6f8dcdc2bb4867b053574286669e78f59e7cdec50f8060e2f01f6
+      //pub/std/imperial/dimensional-lumber:cuboid: 5556d0747189d25be10bf98d0bad2e16e5ddfb476123f7df43e0a57090121191
     verdict: passed
     tests:
       cad: passed
@@ -209,9 +211,9 @@ objects:
       validity: not-applicable
   imperial-desk-1/unfastened:
     kind: scene
-    hash: 0689213176dad12b57afae48ee4eeea90ceb9a485c20cc31072d54ffe8719149
+    hash: e32f7400af84e5c93afb61f016fd777e15c2ff43eefdd245041f6cb51073d4e3
     dependencies:
-      //pub/furniture/workspace/basic:imperial-desk-1/side/unfastened;apron=25.0,leg=29.28125: 1cac94e9f92f72a18ec13febb7fd5a8ffd4bd284650fa7f925fd49dda9bb072b
+      //pub/furniture/workspace/basic:imperial-desk-1/side/unfastened;apron=25.0,leg=29.28125: f99c2d9e339900a48d9b063a78be9de8ed6b1ea16baf31d0831fb34a89a11df5
       //pub/furniture/workspace/basic:long-apron;length=61.0: cd8bcb0f6ee4ac016b97c9bfbeb2ae9eebea26fd6774502194ca3a0f23c94103
       //pub/furniture/workspace/basic:top;length=72,width=36: 8ebedd84132074ccdb1a41b63a32785c6f87fb0a05334941da89025ecca54993
     verdict: passed
@@ -335,6 +337,45 @@ objects:
       //pub/std/imperial/dimensional-lumber:lumber: 437e8b09c5e40e0415b0948696f4b1c0d2aa06120c854c1bd459a07e7b5e7e5a
       ? //pub/std/imperial/dimensional-lumber:lumber;height=2,length=61,material=//pub/std/manufacturing/material/wood:douglas-fir-larch,width=6
       : 20637f11ecec6bfb9696cd0ae42dd5048fb5009b3baf55db432ae1ff80256983
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: passed
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: passed
+      materialize: passed
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed
+  rail:
+    kind: part
+    hash: d779ce8568d0959e2342df255471af2784bfe739f96abc0a253ce673142f2350
+    dependencies:
+      //pub/std/imperial/dimensional-lumber:lumber: 437e8b09c5e40e0415b0948696f4b1c0d2aa06120c854c1bd459a07e7b5e7e5a
+      ? //pub/std/imperial/dimensional-lumber:lumber;height=2,length=29,material=//pub/std/manufacturing/material/wood:douglas-fir-larch,width=6
+      : 515ae18d24c7fe99d9832e073fd0f5107fec80e3421349aca818afe49d53b8ba
     verdict: passed
     tests:
       cad: passed

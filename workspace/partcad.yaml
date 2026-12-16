@@ -61,6 +61,18 @@ docs:
     fir-larch*, and is bought where that is sold. Both stores sell all three.
     (PartCAD 0.10.43 and later.)
 
+    ### Bigger desks
+
+    Where either span between the legs is longer than 6 ft (`max_span`), the
+    top gets more of the same 2x6 under it - as few as keep every clear gap
+    between two parallel supports under 3-1/2 ft (`max_gap`), both ways:
+    rails from the front apron to the back one, and, on a top too deep for
+    that, more long aprons from one end frame to the other, with the rails
+    between them, every other row moved along 3 in so that each rail's
+    screws can be driven. A desk 84 in. long gets one rail and one 96 in.
+    long two. (A top more than 48 in. deep is cut from no 4x8 sheet; the
+    desk still says how it would be framed.) (PartCAD 0.10.43 and later.)
+
     ### Does it hold together?
 
     `imperial-desk-1/loaded` asks a physics engine (MuJoCo, through
@@ -94,6 +106,7 @@ docs:
     ```shell
     pc inspect :imperial-desk-1
     pc inspect -p length=60 -p width=30 -p height=30 :imperial-desk-1
+    pc inspect -p length=90 :imperial-desk-1                # with a rail under the top
     pc qual test -f manufacturability :imperial-desk-1
     pc qual test --simulation -S imperial-desk-1/loaded    # fails: see above
     pc cae fea -f holds-a-steel-block :top                 # fails: see above
@@ -196,6 +209,31 @@ parts:
         cuts:
           - length: $length in
 
+{% if by_species %}
+  # A rail: the same 2x6 on edge, running from front to back under a top too
+  # long for its aprons alone (see 'max_span' and 'max_gap' on the desk), between
+  # two long aprons. A long top gets them; the default desk does not.
+  rail:
+    desc: Rail, 2x6 cut to length
+    type: enrich
+    source: //pub/std/imperial/dimensional-lumber:lumber
+    with:
+      width: 6
+      height: 2
+      length: 29
+{{ made_of(framing) }}
+    map:
+      end-a: [y0-x0-z0]
+      end-b: [y1-x0-z0]
+    manufacturing:
+      method: subtractive
+      source: "{{ lumber_stock }}2x6x8{{ of(framing) }}"
+      cut:
+        toolAxis: +Y
+        cuts:
+          - length: $length in
+
+{% endif %}
   # The top: a 3/4 in. plywood panel, cut to size out of a 4x8 sheet. Two cuts,
   # one across each dimension of the sheet.
   top:
@@ -310,9 +348,9 @@ assemblies:
     type: assy
     desc: >
       A desk: a 3/4 in. plywood top on four 4x4 legs, braced by a 2x6 apron on
-      each side and screwed together. Everything is cut from 8 ft. lumber and a
-      4x8 sheet, so the top is at most 48 x 96 in. and the desk at most 96 in.
-      high.
+      each side and screwed together, with 2x6 rails under a top more than 6 ft.
+      between the legs. Everything is cut from 8 ft. lumber and a 4x8 sheet, so
+      the top is at most 48 x 96 in. and the desk at most 96 in. high.
     parameters:
       length:
         type: float
@@ -326,6 +364,23 @@ assemblies:
         type: float
         desc: The height of the top surface off the floor, in inches
         default: 30
+{% if by_species %}
+      max_span:
+        type: float
+        desc: >
+          The longest span between two legs the four aprons carry the top over
+          on their own, in inches (6 ft). A longer one, either way, gets more
+          supports under the top
+        default: 72
+        min: 24
+      max_gap:
+        type: float
+        desc: >
+          The widest clear gap left between two parallel supports under the top
+          once it gets more, in inches (3-1/2 ft)
+        default: 42
+        min: 12
+{% endif %}
     render:
       # The assembly instructions, checked in beside it.
       pdf:
@@ -353,6 +408,11 @@ assemblies:
       leg-top: [leg-1, top]
       rail-1: [leg-1, rail-b]
       rail-2: [leg-2, rail-a]
+{% if by_species %}
+      # The apron's box, for a long apron between the two end frames to butt
+      # against the inside of it (see 'max_gap' on the desk).
+      apron: {node: apron, interface: "//pub/std/imperial/dimensional-lumber:cuboid"}
+{% endif %}
 
 {% if by_species %}
 # The two places the top's analysis is held and loaded at (see 'top' above),
@@ -423,6 +483,23 @@ scenes:
         type: float
         desc: The height of the top surface off the floor, in inches
         default: 30
+{% if by_species %}
+      max_span:
+        type: float
+        desc: >
+          The longest span between two legs the four aprons carry the top over
+          on their own, in inches (6 ft). A longer one, either way, gets more
+          supports under the top
+        default: 72
+        min: 24
+      max_gap:
+        type: float
+        desc: >
+          The widest clear gap left between two parallel supports under the top
+          once it gets more, in inches (3-1/2 ft)
+        default: 42
+        min: 12
+{% endif %}
 
   imperial-desk-1/side/unfastened:
     type: assy
@@ -441,6 +518,11 @@ scenes:
       leg-top: [leg-1, top]
       rail-1: [leg-1, rail-b]
       rail-2: [leg-2, rail-a]
+{% if by_species %}
+      # The apron's box, for a long apron between the two end frames to butt
+      # against the inside of it (see 'max_gap' on the desk).
+      apron: {node: apron, interface: "//pub/std/imperial/dimensional-lumber:cuboid"}
+{% endif %}
 
   imperial-desk-1/loaded:
     type: assy
