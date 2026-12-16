@@ -1,0 +1,54 @@
+# The desk, tested through PartCAD (tests/test_desk.py): what it is built of,
+# and the supports a top too long or too deep for its four aprons gets.
+#
+# PartCAD is installed from its `devel` branch, and the index it reads is the
+# index's `devel` (`PC_DEVEL_INDEX`): the desk is written against both, and
+# neither has reached a release yet. Nightly as well as on a push, because
+# either can move under the package without a commit here, and a change that
+# breaks the desk should fail here before it is released rather than in
+# somebody's `pc render` after.
+name: Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    - cron: "0 5 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    # Most of it is the first build of a sandbox for the lumber's scripts.
+    timeout-minutes: 45
+    env:
+      # A PartCAD installed from a wheel reads the index's `main` unless told.
+      PC_DEVEL_INDEX: "true"
+      # The sandbox the lumber's build123d scripts run in: a virtual
+      # environment, so that a runner needs no Docker image or conda.
+      PC_PYTHON_SANDBOX: venv
+      PC_NO_ANSI: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          set -e
+          python -m pip install --upgrade pip
+          python -m pip install pytest packaging "partcad @ git+https://github.com/partcad/partcad@devel"
+
+      - name: Run the tests
+        run: pytest -v tests
