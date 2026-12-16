@@ -1,0 +1,564 @@
+# The qualification receipt of a PartCAD package, written by every qualification run, of
+# 'pc qual test' and of the IDE's tabs: every object they qualified, with its hash -- its
+# declaration, the files it is built from and the hashes of what it uses ('dependencies') --
+# and the verdict of each check and each simulation run on it at that hash. A run of some
+# objects or some checks rewrites only what it ran. Named by 'qual: receipt:' in
+# partcad.yaml, which says 'false' to write none.
+package: //pub/furniture/workspace/basic
+hash: f17ba49f63dbf2bdc983fe9cc3b7efb6e374c694515c03729958c5a82cb06881
+verdict: failed
+objects:
+  block-footprint:
+    kind: sketch
+    hash: 0cb422749732e3e2a53ed241ad1e860747f5cad3414feceb409a720707e0a3ec
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: not-applicable
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: not-applicable
+      degenerate: not-applicable
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: not-applicable
+      sim: not-applicable
+      solidity: not-applicable
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: not-applicable
+  block-pad:
+    kind: interface
+    hash: 1b66d44729374510c27bf5a5450c8c2da3af489e082672cf1c49d721aab375dc
+    dependencies:
+      //pub/furniture/workspace/basic:block-footprint: 0cb422749732e3e2a53ed241ad1e860747f5cad3414feceb409a720707e0a3ec
+    verdict: passed
+    tests:
+      cad: passed
+  imperial-desk-1:
+    kind: assembly
+    hash: c6e5a4b6b9444f4742ef5a0cc4e1c55890f59b9800609e738ccf6e5d38fc9fb4
+    dependencies:
+      //pub/furniture/workspace/basic:imperial-desk-1/side;apron=25.0,leg=29.28125: c452d130b9956b97726431e41ffc5a83d89b170edc2e5070ae2ce15b338c1bd6
+      //pub/furniture/workspace/basic:long-apron;length=61.0: 387c582cea3e16cedddcad54b5142e5dc32a13a8a08e3d15bfc2be437947b9cb
+      //pub/furniture/workspace/basic:top;length=72,width=36: 392a84e0d217b1b162dd8f45679c5cca051d3d0def8da5478d17581109e0016f
+      //pub/svc/commerce/homedepot:screws/sdws22600db: 092e5f177418e4a6bf5a77730470dea3929bfbc81c9c85ffcc32d1ea868ddd8a
+      //pub/svc/commerce/homedepot:screws/spax-8x2: 75fa7b66075c0345f7b82d200e0897a96d149e29c9de2ea9259400ada8eeb002
+    verdict: failed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: passed
+      connectivity: passed
+      defects: not-applicable
+      degenerate: not-applicable
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: passed
+      manufacturability: failed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: not-applicable
+      sim: not-applicable
+      solidity: not-applicable
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: not-applicable
+  imperial-desk-1/loaded:
+    kind: scene
+    hash: c3bda63d1111794de889d18eef90279d3b171bfc08339b51a4341ae5d167bd29
+    dependencies:
+      //pub/furniture/workspace/basic:imperial-desk-1/unfastened;height=30,length=72,width=36: 31372dbfbd55021dd1f48015d37f71bf24f904c3f7058465a0de9c60c18e7fec
+      //pub/furniture/workspace/basic:steel-block: d6e6f7158b680690afda82e3e2063603d5de33e3a037208cb6d38451c3b5c14f
+    verdict: failed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: not-applicable
+      connect: passed
+      connectivity: passed
+      defects: not-applicable
+      degenerate: not-applicable
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: passed
+      manufacturability: not-applicable
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: not-applicable
+      sim: failed
+      solidity: not-applicable
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: not-applicable
+  imperial-desk-1/side:
+    kind: assembly
+    hash: 8d079cf39b946b1aedd7075cac1dee430d2eea836fa7015ee56ebcab9c75fe56
+    dependencies:
+      //pub/furniture/workspace/basic:leg;length=29.28125: f53ef0db25d3a01499f539dcbeadcc80c3ab314cf0a1c37e5c7c57cb03c2a951
+      //pub/furniture/workspace/basic:side-apron;length=25: 264d834e38d6d044a508a27d617422840e5d90d2b2a174e09211a25f74e3e84c
+      //pub/std/imperial/dimensional-lumber:cuboid: 5556d0747189d25be10bf98d0bad2e16e5ddfb476123f7df43e0a57090121191
+      //pub/svc/commerce/homedepot:screws/sdws22600db: 092e5f177418e4a6bf5a77730470dea3929bfbc81c9c85ffcc32d1ea868ddd8a
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: passed
+      connectivity: passed
+      defects: not-applicable
+      degenerate: not-applicable
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: passed
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: not-applicable
+      sim: not-applicable
+      solidity: not-applicable
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: not-applicable
+  imperial-desk-1/side/unfastened:
+    kind: scene
+    hash: 274bc7db320c7cdafff55bed858e41ff03a6b361308c0f9b7f100673802d37c9
+    dependencies:
+      //pub/furniture/workspace/basic:leg;length=29.28125: f53ef0db25d3a01499f539dcbeadcc80c3ab314cf0a1c37e5c7c57cb03c2a951
+      //pub/furniture/workspace/basic:side-apron;length=25: 264d834e38d6d044a508a27d617422840e5d90d2b2a174e09211a25f74e3e84c
+      //pub/std/imperial/dimensional-lumber:cuboid: 5556d0747189d25be10bf98d0bad2e16e5ddfb476123f7df43e0a57090121191
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: not-applicable
+      connect: passed
+      connectivity: passed
+      defects: not-applicable
+      degenerate: not-applicable
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: passed
+      manufacturability: not-applicable
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: not-applicable
+      sim: not-applicable
+      solidity: not-applicable
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: not-applicable
+  imperial-desk-1/unfastened:
+    kind: scene
+    hash: 6f40d7415605887f572f209076b49227c1f2682ac53ad92c5de9b0728c2fc0b5
+    dependencies:
+      //pub/furniture/workspace/basic:imperial-desk-1/side/unfastened;apron=25.0,leg=29.28125: 6b467fe082ac96914bc81d02b2784632d5416cf3132d835799251825d6e591ac
+      //pub/furniture/workspace/basic:long-apron;length=61.0: 387c582cea3e16cedddcad54b5142e5dc32a13a8a08e3d15bfc2be437947b9cb
+      //pub/furniture/workspace/basic:top;length=72,width=36: 392a84e0d217b1b162dd8f45679c5cca051d3d0def8da5478d17581109e0016f
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: not-applicable
+      connect: passed
+      connectivity: passed
+      defects: not-applicable
+      degenerate: not-applicable
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: passed
+      manufacturability: not-applicable
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: not-applicable
+      sim: not-applicable
+      solidity: not-applicable
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: not-applicable
+  leg:
+    kind: part
+    hash: 81d27b123af72ba11b8fa8f90945a7ab2feefb3facfa6b82dd330bce8d517a5c
+    dependencies:
+      //pub/std/imperial/dimensional-lumber:lumber: 437e8b09c5e40e0415b0948696f4b1c0d2aa06120c854c1bd459a07e7b5e7e5a
+      ? //pub/std/imperial/dimensional-lumber:lumber;height=4,length=29.28125,material=//pub/std/manufacturing/material/wood:douglas-fir-larch,width=4
+      : 7c23b08a6b7b58ffb4e15e40fcf9360325ae6bbff9c456814702e0c341af5f21
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: passed
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: passed
+      materialize: passed
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed
+  leg-end:
+    kind: sketch
+    hash: 9dbe85acbe5a20052c204ee74a799dcc0b93f88f5ea23d4fc3c0d0637302c956
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: not-applicable
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: not-applicable
+      degenerate: not-applicable
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: not-applicable
+      sim: not-applicable
+      solidity: not-applicable
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: not-applicable
+  leg-seat:
+    kind: interface
+    hash: 2113b968bc274b3cd87641cc51e00f70ba32ccb9df819f00be10114b0b778049
+    dependencies:
+      //pub/furniture/workspace/basic:leg-end: 9dbe85acbe5a20052c204ee74a799dcc0b93f88f5ea23d4fc3c0d0637302c956
+    verdict: passed
+    tests:
+      cad: passed
+  long-apron:
+    kind: part
+    hash: 4f361aa32f9dad79da3e64eb9f697c7001550eb70138edc938a6c553592ebebf
+    dependencies:
+      //pub/std/imperial/dimensional-lumber:lumber: 437e8b09c5e40e0415b0948696f4b1c0d2aa06120c854c1bd459a07e7b5e7e5a
+      ? //pub/std/imperial/dimensional-lumber:lumber;height=2,length=61,material=//pub/std/manufacturing/material/wood:douglas-fir-larch,width=6
+      : 20637f11ecec6bfb9696cd0ae42dd5048fb5009b3baf55db432ae1ff80256983
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: passed
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: passed
+      materialize: passed
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed
+  rail:
+    kind: part
+    hash: f9db338e8817cbc3f1e4335ac20b8aaf6a0ff81fd0116ac0d1dbcecc65e0d30f
+    dependencies:
+      //pub/std/imperial/dimensional-lumber:lumber: 437e8b09c5e40e0415b0948696f4b1c0d2aa06120c854c1bd459a07e7b5e7e5a
+      ? //pub/std/imperial/dimensional-lumber:lumber;height=2,length=29,material=//pub/std/manufacturing/material/wood:douglas-fir-larch,width=6
+      : 515ae18d24c7fe99d9832e073fd0f5107fec80e3421349aca818afe49d53b8ba
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: passed
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: passed
+      materialize: passed
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed
+  side-apron:
+    kind: part
+    hash: 0a75eaaf618040c82641f574018409949135384a20247b72cd0ad921f7fe0d52
+    dependencies:
+      //pub/std/imperial/dimensional-lumber:lumber: 437e8b09c5e40e0415b0948696f4b1c0d2aa06120c854c1bd459a07e7b5e7e5a
+      ? //pub/std/imperial/dimensional-lumber:lumber;height=2,length=25,material=//pub/std/manufacturing/material/wood:douglas-fir-larch,width=6
+      : 4d5e2e677c9620d1da93a2202fd56e11f9dfdd048b51d9a8484d65ef95f38e4c
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: passed
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: passed
+      materialize: passed
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed
+  steel-block:
+    kind: part
+    hash: d6e6f7158b680690afda82e3e2063603d5de33e3a037208cb6d38451c3b5c14f
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: not-applicable
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: not-applicable
+      manufacturability-additive: not-applicable
+      manufacturability-cut: not-applicable
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: not-applicable
+      materialize: not-applicable
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed
+  top:
+    kind: part
+    hash: 2a08823d66978cf0b05928327cf9d9a09ce2c492a7452975c9dbc2a50e47b489
+    dependencies:
+      //pub/furniture/workspace/basic:block-pad: 1b66d44729374510c27bf5a5450c8c2da3af489e082672cf1c49d721aab375dc
+      //pub/furniture/workspace/basic:leg-seat: 2113b968bc274b3cd87641cc51e00f70ba32ccb9df819f00be10114b0b778049
+      //pub/std/imperial/dimensional-lumber:plywood: 5cda5056fd15f4a3f53623c84d42f54a0b6a230bd4f47045d88f808764313af1
+      ? //pub/std/imperial/dimensional-lumber:plywood;length=72,material=//pub/std/manufacturing/material/wood:southern-yellow-pine-plywood,thickness=0.75,width=36
+      : 49aa459272f5e5af301ff2e47a7179cf75a1321ecfbf456a0f6e632940c0252f
+    verdict: failed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: failed
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: passed
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: passed
+      materialize: passed
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed
+  top-strip:
+    kind: part
+    hash: d991820fb3619992da6aa535c1362584229a88a515f3e69b886834c8005fdbcb
+    dependencies:
+      //pub/std/imperial/dimensional-lumber:plywood: 5cda5056fd15f4a3f53623c84d42f54a0b6a230bd4f47045d88f808764313af1
+      ? //pub/std/imperial/dimensional-lumber:plywood;length=96,material=//pub/std/manufacturing/material/wood:southern-yellow-pine-plywood,thickness=0.75,width=36
+      : d3040b7c5cf796ae2eb642142bb9c228612692d82ed345782280ecc1121edc40
+    verdict: passed
+    tests:
+      cad: passed
+      cam: not-applicable
+      cfd: not-applicable
+      cmf: passed
+      connect: not-applicable
+      connectivity: not-applicable
+      defects: passed
+      degenerate: passed
+      dynamic: not-applicable
+      fea: not-applicable
+      interference: not-applicable
+      manufacturability: passed
+      manufacturability-additive: not-applicable
+      manufacturability-cut: passed
+      manufacturability-drill: not-applicable
+      manufacturability-forming: not-applicable
+      manufacturability-laser: not-applicable
+      manufacturability-sheet-metal: not-applicable
+      manufacturability-subtractive: passed
+      materialize: passed
+      print-time: not-applicable
+      printability: not-applicable
+      requirements: not-applicable
+      shell: passed
+      sim: not-applicable
+      solidity: passed
+      thermal: not-applicable
+      tolerance-edges: not-applicable
+      tolerance-surfaces: not-applicable
+      validity: passed

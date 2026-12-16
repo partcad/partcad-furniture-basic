@@ -17,6 +17,33 @@ partcad: ">=0.8.167"  # 'map:' on parts, and enrich port expressions over 'with'
 {% set lumber_stock = "//pub/svc/commerce/homedepot:lumber/" %}
 {% set plywood_stock = "//pub/svc/commerce/homedepot:plywood/23-32x4x8" %}
 {% endif %}
+#
+# From 0.10.43 each piece is also made of a wood: the frame of Douglas
+# fir-larch and the top of southern yellow pine plywood, from
+# //pub/std/manufacturing/material/wood. The stores say which wood each of their
+# products is, so the stock names the wood as well as the size - an 8 ft. 4x4 of
+# Douglas fir-larch - and is bought from whichever store sells that. Both do.
+{% set by_species = by_size and partcad_version_at_least("0.10.43") %}
+{% set WOOD = "//pub/std/manufacturing/material/wood:" %}
+#
+# From 0.10.100 a part's manufacturing may be skipped where it
+# would take nothing off ('manufacturing: skip'), and name the instance of
+# another part it is made from by its own parameters. So the top is cut in two
+# stages, each skipped at the full size of the sheet: a 96 in. top is not cut
+# to length, and a 96 by 48 in. one is the sheet.
+{% set skips = by_species and partcad_version_at_least("0.10.100") %}
+{% set framing = WOOD ~ "douglas-fir-larch" %}
+{% set panel = WOOD ~ "southern-yellow-pine-plywood" %}
+{% macro of(wood) %}{% if by_species %};material={{ wood }}{% endif %}{% endmacro %}
+{#- The wood a component's stock is: from 0.10.100, which works
+    out a '%...%' in a 'source:', its own - a leg asked for in hem-fir is cut
+    from a hem-fir 4x4 - and before it the wood it is declared in. -#}
+{% macro stock_of(wood) %}{% if skips %};material=%material%{% else %}{{ of(wood) }}{% endif %}{% endmacro %}
+{% macro made_of(wood) %}
+{% if by_species %}
+      material: "{{ wood }}"
+{% endif %}
+{% endmacro %}
 name: //pub/furniture/workspace/basic
 desc: Basic furniture for low demand workspace environments
 
@@ -36,6 +63,58 @@ docs:
     (This is PartCAD 0.10.8 and later. An older PartCAD cuts the desk from
     Home Depot's products and buys it there.)
 
+    Every component is made of a wood, too
+    (`//pub/std/manufacturing/material/wood`): the legs and the aprons of
+    Douglas fir-larch, and the top of southern yellow pine plywood. That is
+    the colour they are drawn in, what they weigh - 41 kg for the desk, before
+    its screws - and which wood the stock is: the stores say which wood each of
+    their products is, so a component is cut from an 8 ft. 4x4 *of Douglas
+    fir-larch*, and is bought where that is sold. Both stores sell all three.
+    (PartCAD 0.10.43 and later.) A component asked for in another wood - a leg
+    of hem-fir - is cut from stock of that wood (PartCAD 0.10.100 and later).
+
+    ### Bigger desks
+
+    Where either span between the legs is longer than 6 ft (`max_span`), the
+    top gets more of the same 2x6 under it - as few as keep every clear gap
+    between two parallel supports under 3-1/2 ft (`max_gap`), both ways:
+    rails from the front apron to the back one, and, on a top too deep for
+    that, more long aprons from one end frame to the other, with the rails
+    between them, every other row moved along 3 in so that each rail's
+    screws can be driven. A desk 84 in. long gets one rail and one 96 in.
+    long two. (A top more than 48 in. deep is cut from no 4x8 sheet; the
+    desk still says how it would be framed.) (PartCAD 0.10.43 and later.)
+
+    The top is ripped from the sheet to its width and then cut to its length,
+    and a top as wide or as long as the sheet is not: 48 in. deep it is cut
+    from the sheet itself, 96 in. long it is the ripped strip, and 96 by 48 it
+    is the sheet (`manufacturing: skip`, PartCAD 0.10.100 and later).
+
+    ### Does it hold together?
+
+    `imperial-desk-1/loaded` asks a physics engine (MuJoCo, through
+    `//pub/feature/simulate/mujoco`) whether the desk stays where it stands
+    with a 111 kg steel block on the middle of its top. It is asked of the
+    desk's pieces as a scene, `imperial-desk-1/unfastened` - in an assembly
+    everything is attached, so the whole desk would be one rigid body - and
+    without the screws, since no engine models what a screw does. It fails,
+    as it is expected to: the top and the block stay on the legs, but nothing
+    holds the aprons, which fall from between the legs to the floor. Each
+    piece slides at the friction of its wood (`mu`, 0.17 for planed softwood
+    in EN 1995-2). Its faces say how each was made - planed or crosscut,
+    sanded or sawn - and which way the grain runs on each, and the wood
+    catalogue says how each grips along the grain and across it; MuJoCo
+    applies one friction per piece, and the run names the pieces whose faces
+    say more.
+
+    What that leaves the top to do is asked of it as a stress analysis,
+    `holds-a-steel-block` under the top's `fea:`: the loads the simulation
+    measured on the top at its end - the block's weight on its middle, the
+    four legs under its corners - applied to the top alone, held where the
+    legs bear (CalculiX, through `//pub/feature/cae/calculix`). It fails too:
+    without its aprons, a 3/4 in. panel on four legs is stressed to almost
+    twice what APA allows plywood (7.8 MPa against 4.3), and sags 8 mm.
+
   usage: |
     The bill of materials of the desk, with the lumber and the screws it is
     made of, is [imperial-desk-1.md](imperial-desk-1.md). The assembly
@@ -47,7 +126,10 @@ docs:
     ```shell
     pc inspect :imperial-desk-1
     pc inspect -p length=60 -p width=30 -p height=30 :imperial-desk-1
+    pc inspect -p length=90 :imperial-desk-1                # with a rail under the top
     pc qual test -f manufacturability :imperial-desk-1
+    pc qual test --simulation -S imperial-desk-1/loaded    # fails: see above
+    pc cae fea -f holds-a-steel-block :top                 # fails: see above
     pc supply quote --provider //pub/svc/commerce/homedepot:homedepot :imperial-desk-1
     pc supply quote --provider //pub/svc/commerce/lowes:lowes :imperial-desk-1
     ```
@@ -81,6 +163,7 @@ parts:
       width: 4
       height: 4
       length: 29.28125
+{{ made_of(framing) }}
     # Where it is joined, named after corners of the post (see 'cuboid' in
     # //pub/std/imperial/dimensional-lumber). The X = 0 and Z = 0 faces are the
     # outside of the desk, and the aprons meet the other two flush with them
@@ -91,7 +174,7 @@ parts:
       rail-b: [z1-x0-y1]
     manufacturing:
       method: subtractive
-      source: "{{ lumber_stock }}4x4x8"
+      source: "{{ lumber_stock }}4x4x8{{ stock_of(framing) }}"
       cut:
         # The saw travels along the post, pointing at the offcut...
         toolAxis: +Y
@@ -112,6 +195,7 @@ parts:
       width: 6
       height: 2
       length: 25
+{{ made_of(framing) }}
     # Its two ends, by the corners of one long edge: the top outside one, once
     # it is on edge between two legs.
     map:
@@ -119,7 +203,7 @@ parts:
       end-b: [y1-x0-z0]
     manufacturing:
       method: subtractive
-      source: "{{ lumber_stock }}2x6x8"
+      source: "{{ lumber_stock }}2x6x8{{ stock_of(framing) }}"
       cut:
         toolAxis: +Y
         cuts:
@@ -133,19 +217,69 @@ parts:
       width: 6
       height: 2
       length: 61
+{{ made_of(framing) }}
     map:
       end-a: [y0-x0-z0]
       end-b: [y1-x0-z0]
     manufacturing:
       method: subtractive
-      source: "{{ lumber_stock }}2x6x8"
+      source: "{{ lumber_stock }}2x6x8{{ stock_of(framing) }}"
       cut:
         toolAxis: +Y
         cuts:
           - length: $length in
 
+{% if by_species %}
+  # A rail: the same 2x6 on edge, running from front to back under a top too
+  # long for its aprons alone (see 'max_span' and 'max_gap' on the desk), between
+  # two long aprons. A long top gets them; the default desk does not.
+  rail:
+    desc: Rail, 2x6 cut to length
+    type: enrich
+    source: //pub/std/imperial/dimensional-lumber:lumber
+    with:
+      width: 6
+      height: 2
+      length: 29
+{{ made_of(framing) }}
+    map:
+      end-a: [y0-x0-z0]
+      end-b: [y1-x0-z0]
+    manufacturing:
+      method: subtractive
+      source: "{{ lumber_stock }}2x6x8{{ stock_of(framing) }}"
+      cut:
+        toolAxis: +Y
+        cuts:
+          - length: $length in
+
+{% endif %}
+{% if skips %}
+  # The first stage of the top: the sheet ripped to its width. A top as wide as
+  # the sheet is not ripped, and the strip is the sheet.
+  top-strip:
+    desc: A 4x8 sheet of 3/4 in. plywood ripped to the width of a top
+    type: enrich
+    source: //pub/std/imperial/dimensional-lumber:plywood
+    with:
+      width: 36
+      length: 96
+      thickness: 0.75
+{{ made_of(panel) }}
+    manufacturing:
+      method: subtractive
+      source: "{{ plywood_stock }}{{ stock_of(panel) }}"
+      cut:
+        cuts:
+          - toolAxis: +X
+            length: $width in
+      skip: "%width >= 48%"
+
+{% endif %}
   # The top: a 3/4 in. plywood panel, cut to size out of a 4x8 sheet. Two cuts,
-  # one across each dimension of the sheet.
+  # one across each dimension of the sheet: from 0.10.100, in
+  # two stages, ripped to width ('top-strip') and then cut to length, each
+  # skipped where the top is as big as the sheet.
   top:
     desc: Top, 3/4 in. plywood cut to size
     type: enrich
@@ -154,6 +288,7 @@ parts:
       width: 36
       length: 72
       thickness: 0.75
+{{ made_of(panel) }}
     # Where the legs go: 2 in. in from two corners of the underside, along
     # both edges. The front of the desk is the panel's X = 0 edge and its left
     # the Y = length one.
@@ -166,24 +301,109 @@ parts:
         port: z0-x1-y0
         moveX: 50.8
         moveY: 50.8
+{% if by_species %}
+    # Where it is held and where it is loaded, for the analysis below: the four
+    # squares on its underside the legs bear on - each leg's top end, 2 in. in
+    # from two edges, centred 3-3/4 in. in - and the square on its upper face,
+    # in the middle, the steel block of 'imperial-desk-1/loaded' stands on.
+    # Sizes are the panel's own, in millimetres; its upper face is at its actual
+    # thickness, 1/32 in. under the nominal.
+    implements:
+      leg-seat:
+        front-left: [[95.25, "%length * 25.4 - 95.25%", 0], [1, 0, 0], 180]
+        front-right: [[95.25, 95.25, 0], [1, 0, 0], 180]
+        back-left: [["%width * 25.4 - 95.25%", "%length * 25.4 - 95.25%", 0], [1, 0, 0], 180]
+        back-right: [["%width * 25.4 - 95.25%", 95.25, 0], [1, 0, 0], 180]
+      block-pad: [["%width * 25.4 / 2%", "%length * 25.4 / 2%", "%(thickness - 0.03125) * 25.4%"], [0, 0, 1], 0]
+    # What the end of 'imperial-desk-1/loaded' does to the top: a stress
+    # analysis under the loads the simulation 'holds-a-steel-block' measured on
+    # it after ten seconds, in the top's own frame. By then the aprons that
+    # would stiffen it have fallen from under it, so the top is a 3/4 in.
+    # panel on four legs, with 111 kg on its middle. The legs' four contacts
+    # (292, 328, 332 and 307 N up) carry the block and the top's own weight
+    # (17.2 kg) to the floor; that is where it is held, and the block is where
+    # it is loaded.
+    #
+    # Its strength is what is asked: how far it sags is reported, not judged.
+    # A setting of the implementation behind every 'fea:' scenario below, as a
+    # scenario's own 'params:' cannot unset one.
+    cae:
+      fea:
+        max_displacement: null
+    fea:
+      holds-a-steel-block:
+        desc: >
+          At rest at the end of 'holds-a-steel-block': the steel block on its
+          middle, held up by the four legs alone
+        implementation: //pub/feature/cae/calculix:fea
+        # Where the load leaves it: the four legs' top ends.
+        fix: [leg-seat]
+        load:
+          # Where it enters: the block, as the run read it on the top - its
+          # weight, 1092 N, and what it pushed sideways as the frame settled.
+          block-pad: [48.04 N, -37.75 N, -1092 N]
+        # The top's own weight, and what its acceleration at that instant adds.
+        gravity: [0.4031, -0.3238, -9.811]
+        params:
+          # What the panel may be stressed to: APA's allowable bending stress
+          # for it (Fb, 1650 psi: a Group 1 face, S-2, dry; Y510 Table 3) on its
+          # effective section (KS, 0.389 in^3 per foot, Table 1), as a stress on
+          # the solid section the analysis meshes (2 x (23/32 in.)^2 per foot):
+          # 621 psi. Wood has no yield strength, and this is a design value
+          # already, so it is not divided by a safety factor again.
+          yield_strength: 4.28e+6
+          safety_factor: 1.0
+          # Elements 2% of the top's length, 37 mm: the sag at 1% differs by
+          # 0.02 mm. The peak stress does not settle - it is at the edge of a
+          # seat, which 'fix:' clamps, and a clamped edge is a singularity - but
+          # it is past the allowable at every mesh tried, 0.05 (4.65 MPa) to
+          # 0.01 (8.42 MPa).
+          mesh_size: 0.02
+{% endif %}
     manufacturing:
       method: subtractive
-      source: "{{ plywood_stock }}"
+{% if skips %}
+      source: ":top-strip;width=%width%,material=%material%"
+      cut:
+        cuts:
+          - toolAxis: +Y
+            length: $length in
+      skip: "%length >= 96%"
+{% else %}
+      source: "{{ plywood_stock }}{{ stock_of(panel) }}"
       cut:
         cuts:
           - toolAxis: +X
             length: $width in
           - toolAxis: +Y
             length: $length in
+{% endif %}
+
+{% if by_species %}
+  # The load the desk's simulation sets on its top (see 'scenes:' below).
+  steel-block:
+    desc: >
+      A 12 x 12 x 6 in. block of mild steel, 111 kg (245 lb): a load to test
+      the desk with, and not part of it
+    type: basic
+    cuboid: [304.8, 304.8, 152.4]
+    # Standing on its bottom face, which is centred on the origin.
+    offset: [[0, 0, 76.2], [0, 0, 1], 0]
+    manufacturable: false
+    parameters:
+      material:
+        type: string
+        default: //pub/std/manufacturing/material/metal:steel-1018
+{% endif %}
 
 assemblies:
   imperial-desk-1:
     type: assy
     desc: >
       A desk: a 3/4 in. plywood top on four 4x4 legs, braced by a 2x6 apron on
-      each side and screwed together. Everything is cut from 8 ft. lumber and a
-      4x8 sheet, so the top is at most 48 x 96 in. and the desk at most 96 in.
-      high.
+      each side and screwed together, with 2x6 rails under a top more than 6 ft.
+      between the legs. Everything is cut from 8 ft. lumber and a 4x8 sheet, so
+      the top is at most 48 x 96 in. and the desk at most 96 in. high.
     parameters:
       length:
         type: float
@@ -197,6 +417,23 @@ assemblies:
         type: float
         desc: The height of the top surface off the floor, in inches
         default: 30
+{% if by_species %}
+      max_span:
+        type: float
+        desc: >
+          The longest span between two legs the four aprons carry the top over
+          on their own, in inches (6 ft). A longer one, either way, gets more
+          supports under the top
+        default: 72
+        min: 24
+      max_gap:
+        type: float
+        desc: >
+          The widest clear gap left between two parallel supports under the top
+          once it gets more, in inches (3-1/2 ft)
+        default: 42
+        min: 12
+{% endif %}
     render:
       # The assembly instructions, checked in beside it.
       pdf:
@@ -224,6 +461,163 @@ assemblies:
       leg-top: [leg-1, top]
       rail-1: [leg-1, rail-b]
       rail-2: [leg-2, rail-a]
+{% if by_species %}
+      # The apron's box, for a long apron between the two end frames to butt
+      # against the inside of it (see 'max_gap' on the desk).
+      apron: {node: apron, interface: "//pub/std/imperial/dimensional-lumber:cuboid"}
+{% endif %}
+
+{% if by_species %}
+# The two places the top's analysis is held and loaded at (see 'top' above),
+# each a port drawn with the outline of what bears on it, so that what is held
+# and what is loaded is that area of the face rather than the whole face.
+sketches:
+  leg-end:
+    desc: The end of a 4x4 leg, 3-1/2 in. square
+    type: basic
+    square: 88.9
+  block-footprint:
+    desc: The footprint of the steel block, 12 in. square
+    type: basic
+    square: 304.8
+
+interfaces:
+  leg-seat:
+    desc: Where the top end of a leg bears on the underside of the top
+    ports:
+      seat:
+        sketch: leg-end
+  block-pad:
+    desc: Where the steel block stands on the top
+    ports:
+      pad:
+        sketch: block-footprint
+
+# Whether the desk holds together, asked of a physics engine.
+#
+# The question is put to the desk's pieces, not to the assembly. Everything in
+# an assembly is attached to it - a simulation makes the whole desk one rigid
+# body, which could not come apart whatever held it - while every element of a
+# scene is a body of its own, held where it is by nothing but what it rests on.
+# So 'imperial-desk-1/unfastened' is the desk as a scene: the same ASSY files,
+# the same pieces in the same places, and no screws, because no engine models
+# what a screw does (it would set them loose inside the wood instead).
+# 'imperial-desk-1/loaded' sets a steel block on the middle of its top, and
+# claims that nothing moves.
+#
+# It does not hold, and is expected not to: nothing joins the aprons to the
+# legs. The top and the block stay on the four legs, but every apron, held
+# between two legs by nothing but friction at its ends, falls from between them
+# to the floor - 0.6 to 0.7 m in MuJoCo, within the ten seconds it is run for.
+# The claim is what the desk has to do; modelling what fastens it is what would
+# make it pass. Run it with:
+#
+#   pc qual test --simulation -S imperial-desk-1/loaded
+#
+# PartCAD 0.10.43 is the release that has both: a scene's elements as bodies
+# of their own, and 'qual: sim:'. The steel block is with the parts above.
+scenes:
+  imperial-desk-1/unfastened:
+    type: assy
+    path: imperial-desk-1.assy
+    desc: >
+      The desk's pieces, where the desk puts them and without the screws that
+      hold them: each a body of its own, held by nothing but what it rests on
+    parameters:
+      length:
+        type: float
+        desc: The length of the top, in inches (at most 96)
+        default: 72
+      width:
+        type: float
+        desc: The depth of the top, in inches (at most 48)
+        default: 36
+      height:
+        type: float
+        desc: The height of the top surface off the floor, in inches
+        default: 30
+{% if by_species %}
+      max_span:
+        type: float
+        desc: >
+          The longest span between two legs the four aprons carry the top over
+          on their own, in inches (6 ft). A longer one, either way, gets more
+          supports under the top
+        default: 72
+        min: 24
+      max_gap:
+        type: float
+        desc: >
+          The widest clear gap left between two parallel supports under the top
+          once it gets more, in inches (3-1/2 ft)
+        default: 42
+        min: 12
+{% endif %}
+
+  imperial-desk-1/side/unfastened:
+    type: assy
+    path: imperial-desk-1/side.assy
+    desc: An end frame's pieces, where the frame puts them and without its screws
+    parameters:
+      leg:
+        type: float
+        desc: The length of the legs, in inches
+        default: 29.28125
+      apron:
+        type: float
+        desc: The length of the apron between them, in inches
+        default: 25
+    map:
+      leg-top: [leg-1, top]
+      rail-1: [leg-1, rail-b]
+      rail-2: [leg-2, rail-a]
+{% if by_species %}
+      # The apron's box, for a long apron between the two end frames to butt
+      # against the inside of it (see 'max_gap' on the desk).
+      apron: {node: apron, interface: "//pub/std/imperial/dimensional-lumber:cuboid"}
+{% endif %}
+
+  imperial-desk-1/loaded:
+    type: assy
+    desc: >
+      The desk's pieces, unfastened, with a 111 kg steel block set on the
+      middle of the top
+    parameters:
+      length:
+        type: float
+        desc: The length of the top, in inches (at most 96)
+        default: 72
+      width:
+        type: float
+        desc: The depth of the top, in inches (at most 48)
+        default: 36
+      height:
+        type: float
+        desc: The height of the top surface off the floor, in inches
+        default: 30
+    qual:
+      sim:
+        holds-a-steel-block:
+          desc: |
+            The desk stays where it stands with a 111 kg steel block on the
+            middle of its top: no piece of it, and not the block, moves an inch.
+            Expected to fail: nothing fastens the pieces together, so the
+            aprons fall from between the legs to the floor.
+          path: //pub/feature/simulate/mujoco:mujoco
+          # The desk stands on the floor as it is drawn: its feet are at Z = 0.
+          offset: [[0, 0, 0], [0, 0, 1], 0]
+          # What the plugin reports is where every body was when the world
+          # started and ten seconds later, in millimetres. A frame that holds
+          # settles a few millimetres into the floor and under the block, as
+          # the legs, the top and the block do here; an apron that nothing
+          # holds falls to the floor, 604 to 731 mm here. So: no body moved
+          # 25 mm, an inch, in any direction.
+          validation: |
+            len(before["bodies"]) > 0 and max(
+                sum((a - b) ** 2 for a, b in zip(after["bodies"][name]["pos"], before["bodies"][name]["pos"])) ** 0.5
+                for name in before["bodies"]
+            ) < 25.0
+{% endif %}
 
 render:
   readme:

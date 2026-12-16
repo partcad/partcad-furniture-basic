@@ -14,6 +14,16 @@ description: |
 # is the side and the end a drawing of it is looked at from. The two ends are the
 # same frame (see 'imperial-desk-1/side'), the right one turned half a turn.
 {% set inch = 25.4 %}
+{#- The desk is also a scene, 'imperial-desk-1/unfastened': the same pieces in
+    the same places, for a simulation to ask what holds the desk together. In a
+    scene every piece is a body of its own and nothing attaches it to the next,
+    where in an assembly they are all one; and no physics engine models what a
+    screw does, so the scene leaves the screws out rather than set them loose
+    inside the wood. Its end frames are the scene of the end frame, for the same
+    reason. Told apart by its name, which is all that differs. -#}
+{% set unfastened = name.split(";")[0].endswith("/unfastened") %}
+{% set frame_kind = "scene" if unfastened else "assembly" %}
+{% set frame = "imperial-desk-1/side/unfastened" if unfastened else "imperial-desk-1/side" %}
 {% set inset = 2.0 %}                    {# how far the legs sit in from the edge of the top, as its 'map:' says #}
 {% set top_thickness = 0.75 - 1/32 %}    {# 3/4 in. nominal plywood #}
 {% set post = 3.5 %}                     {# a 4x4 #}
@@ -32,12 +42,66 @@ description: |
 {% if leg_length < apron_depth %}
 {{ imperial_desk_1_height_must_be_at_least_6_22_in() }}
 {% endif %}
+{#- More supports under a big top. Where either span between the legs is longer
+    than 'max_span' (6 ft), the top gets more of the same 2x6 under it, as few
+    as keep every clear gap between two parallel supports under 'max_gap'
+    (3-1/2 ft), and in both directions:
+
+    * more long aprons, front to back, each the whole length between the two
+      side aprons, butted against the inside of each;
+    * rails, left to right, each between two neighbouring long aprons - the
+      front and the back ones where there are no others.
+
+    The gaps are clear ones, between the faces of the two supports, since that
+    is the span the top is left with; and the supports of one kind are spread
+    evenly between the aprons around them. Where there are more long aprons,
+    every other row of rails is moved along by twice a rail's thickness, so that
+    a rail's screws, driven through a long apron from the far side, miss the
+    rail on that side - and the gaps they leave are held to the limit too.
+
+    An older PartCAD declares no 'max_span', and so gets none of them. -#}
+{% set beam = 1.5 %}                     {# a 2x6, on edge: how thick it is #}
+{% set supported = param_max_span is defined and (x_apron > param_max_span or y_apron > param_max_span) %}
+{% set x_clear = x_apron + 2 * (post - beam) %}   {# between the side aprons' inside faces #}
+{% set y_clear = y_apron + 2 * (post - beam) %}   {# between the front and back aprons' inside faces #}
+{% set found = namespace(longs=0, rails=0) %}
+{% if supported %}
+{% set found.longs = -1 %}
+{% for n in range(100) %}
+{% if found.longs < 0 and (y_clear - n * beam) / (n + 1) < param_max_gap %}{% set found.longs = n %}{% endif %}
+{% endfor %}
+{% set stagger = 2 * beam if found.longs > 0 else 0 %}
+{% set found.rails = -1 %}
+{% for n in range(100) %}
+{% if found.rails < 0 and (x_clear - n * beam) / (n + 1) + (stagger if n > 0 else 0) < param_max_gap %}{% set found.rails = n %}{% endif %}
+{% endfor %}
+{% endif %}
+{% set longs = found.longs %}
+{% set rails = found.rails %}
+{% set y_gap = (y_clear - longs * beam) / (longs + 1) %}  {# between two long aprons, and so a rail's length #}
+{% set x_gap = (x_clear - rails * beam) / (rails + 1) %}
+{#- A rail takes two screws in each end, driven 4-1/2 in. into it from either
+    side at the same heights, so one shorter than twice that - between long
+    aprons closer than 9 in., which only a 'max_gap' well under the default
+    asks for - has no room for them. Refused like the desks above. -#}
+{% if rails > 0 and y_gap < 2 * (6 - beam) %}
+{{ imperial_desk_1_max_gap_must_leave_rails_at_least_9_in_long() }}
+{% endif %}
+{#- The long aprons a rail can butt against, front to back, by their names in
+    this file and where each one's inside face (the one towards the back) is
+    measured from: the front apron from its right end, the others from their
+    left. -#}
+{% set middle_aprons = [] %}
+{% for k in range(1, longs + 1) %}
+{% set _ = middle_aprons.append("middle-apron-" ~ k) %}
+{% endfor %}
 {#- The screws. A 6 in. timber screw goes through a 3-1/2 in. leg and 2-1/2 in.
     into the end of a long apron; a 2 in. wood screw through the 23/32 in. top
     and the rest of the way into the top edge of one. -#}
 {% set timber_screw = "//pub/svc/commerce/homedepot:screws/sdws22600db" %}
 {% set wood_screw = "//pub/svc/commerce/homedepot:screws/spax-8x2" %}
 {% macro screw(part, name, apron, port, from_edge, drive, through, description=None) %}
+{% if not unfastened %}
   - part: {{ part }}
     name: {{ name }}
     {% if description %}
@@ -55,6 +119,7 @@ description: |
       how:
         # Driven with an impact driver; it cuts its own thread.
         selfScrew: true
+{% endif %}
 {% endmacro %}
 {#- Two screws through a leg into the end of a long apron, 2 in. and 4-1/2 in.
     below the top: between the two that hold the side apron, which are 1 in.
@@ -66,7 +131,7 @@ description: |
 
 location: [[0, 0, 0], [1, 1, 1], 120]
 links:
-  - assembly: imperial-desk-1/side
+  - {{ frame_kind }}: {{ frame }}
     name: left-side
     description: >-
       Stand an end frame on its feet, with its outside face (the one the apron
@@ -88,9 +153,11 @@ links:
       with: end-b
       name: left-side
       to: rail-1
+{% if not unfastened %}
       how:
         # Set against it by hand.
         pushForceMax: 20
+{% endif %}
 {{ end_screws("front-apron", "left", "y1-x0", "left-side", "Drive two screws through the leg, from the outside of the desk, into the end of the apron, 2 in. and 4-1/2 in. below the top and 3/4 in. in from the front.") }}
 
   - part: long-apron
@@ -104,14 +171,16 @@ links:
       with: end-a
       name: left-side
       to: rail-2
+{% if not unfastened %}
       how:
         # Set against it by hand.
         pushForceMax: 20
+{% endif %}
 {{ end_screws("back-apron", "left", "y0-x0", "left-side", "Screw it on the same way.") }}
 
   # The right end goes on the far ends of the long aprons: it is placed by the
   # back one, and meets the front one there too.
-  - assembly: imperial-desk-1/side
+  - {{ frame_kind }}: {{ frame }}
     name: right-side
     description: >-
       Stand the other end frame against the free ends of the long aprons, with
@@ -123,15 +192,93 @@ links:
       with: rail-1
       name: back-apron
       to: end-b
+{% if not unfastened %}
       how:
         # Set against them by hand.
         pushForceMax: 20
+{% endif %}
     alsoConnectPorts:
       with: rail-2
       name: front-apron
       to: end-a
 {{ end_screws("front-apron", "right", "y0-x0", "right-side", "Screw both of its legs to the aprons, two screws each, the same way as on the left.") }}
 {{ end_screws("back-apron", "right", "y1-x0", "right-side") }}
+
+  # More long aprons, where the top needs them (see 'longs' above): each the
+  # length between the side aprons, butted against the inside of the left one -
+  # its own front face 'fromEdge' along that apron, which starts at the front
+  # leg - and screwed through both side aprons into its ends.
+  {% for k in range(1, longs + 1) %}
+  {% set front_face = beam + k * y_gap + (k - 1) * beam %}
+  - part: long-apron
+    name: middle-apron-{{ k }}
+    {% if k == 1 %}
+    description: >-
+      Fit a long apron between the two side aprons, flush with their tops, {{ "%.4g" | format(front_face) }} in. back from the front of the frame{{ ", and the others behind it as evenly" if longs > 1 else "" }}.
+    {% endif %}
+    params:
+      length: {{ x_clear }}
+    connect:
+      withPort: y0-x0-z1
+      name: left-side
+      to: //pub/std/imperial/dimensional-lumber:cuboid
+      toInstance: apron
+      # A port of the apron's box, which the end frame shows under the name of
+      # its instance there ('apron'), so its own port names begin with it.
+      toPort: apron-z1-x0-y0
+      toParams:
+        fromEdge: {{ (front_face - post) * inch }}
+{% if not unfastened %}
+      how:
+        # Set against them by hand.
+        pushForceMax: 20
+{% endif %}
+{{ screw(timber_screw, "middle-apron-" ~ k ~ "-left-screw-1", "middle-apron-" ~ k, "y0-x0", 2, 6 - beam, "left-side", "Drive two screws through each side apron, from the outside of the desk, into the end of the long apron, 2 in. and 4-1/2 in. below the top." if k == 1 else None) }}
+{{ screw(timber_screw, "middle-apron-" ~ k ~ "-left-screw-2", "middle-apron-" ~ k, "y0-x0", 4.5, 6 - beam, "left-side") }}
+{{ screw(timber_screw, "middle-apron-" ~ k ~ "-right-screw-1", "middle-apron-" ~ k, "y1-x0", 2, 6 - beam, "right-side") }}
+{{ screw(timber_screw, "middle-apron-" ~ k ~ "-right-screw-2", "middle-apron-" ~ k, "y1-x0", 4.5, 6 - beam, "right-side") }}
+  {% endfor %}
+
+  # Rails, where the top needs them (see 'rails' above): in each row between
+  # two neighbouring long aprons, butted against the back face of the front
+  # one and screwed through both into its ends. Each is placed by the top
+  # corner of that face at its right end, 'fromEdge' along the apron from
+  # there: on the front apron that is its inside face (Z = 1) at its Y = 0
+  # end, and on the long aprons between, which their end frame turned the
+  # other way, their Z = 0 face at their Y = 1 end - the same corner of the
+  # same face, under other names.
+  {% for bay in range(longs + 1) %}
+  {% set front = "front-apron" if bay == 0 else middle_aprons[bay - 1] %}
+  {% set back = "back-apron" if bay == longs else middle_aprons[bay] %}
+  {% for j in range(1, rails + 1) %}
+  {% set left_face = beam + j * x_gap + (j - 1) * beam + (stagger if bay % 2 == 1 else 0) %}
+  {% set rail = "rail-" ~ (bay + 1) ~ "-" ~ j if longs > 0 else "rail-" ~ j %}
+  - part: rail
+    name: {{ rail }}
+    {% if bay == 0 and j == 1 %}
+    description: >-
+      Fit {{ rails }} rail{{ "s" if rails > 1 else "" }} between the long aprons{{ " in each row" if longs > 0 else "" }}, flush with their tops, the first {{ "%.4g" | format(left_face) }} in. in from the left side apron and the rest as evenly{{ ", every other row moved along by 3 in." if longs > 0 else "" }}.
+    {% endif %}
+    params:
+      length: {{ y_gap }}
+    connect:
+      withPort: y0-x0-z1
+      name: {{ front }}
+      to: //pub/std/imperial/dimensional-lumber:cuboid
+      toPort: {{ "z1-x0-y0" if bay == 0 else "z0-x0-y1" }}
+      toParams:
+        fromEdge: {{ (((post + x_apron) if bay == 0 else (beam + x_clear)) - left_face - beam) * inch }}
+{% if not unfastened %}
+      how:
+        # Set against them by hand.
+        pushForceMax: 20
+{% endif %}
+{{ screw(timber_screw, rail ~ "-front-screw-1", rail, "y0-x0", 2, 6 - beam, front, "Drive two screws through the long apron in front of each rail and two through the one behind it, into its ends, 2 in. and 4-1/2 in. below the top." if bay == 0 and j == 1 else None) }}
+{{ screw(timber_screw, rail ~ "-front-screw-2", rail, "y0-x0", 4.5, 6 - beam, front) }}
+{{ screw(timber_screw, rail ~ "-back-screw-1", rail, "y1-x0", 2, 6 - beam, back) }}
+{{ screw(timber_screw, rail ~ "-back-screw-2", rail, "y1-x0", 4.5, 6 - beam, back) }}
+  {% endfor %}
+  {% endfor %}
 
   # The top rests on all four legs and both long aprons. It is placed by the
   # front left leg and meets the back right one as well.
@@ -147,9 +294,11 @@ links:
       with: front-left-leg
       name: left-side
       to: leg-top
+{% if not unfastened %}
       how:
         # Laid on by hand.
         pushForceMax: 20
+{% endif %}
     alsoConnectPorts:
       with: back-right-leg
       name: right-side
@@ -163,5 +312,22 @@ links:
   {% for apron in ["front-apron", "back-apron"] %}
   {% for from_edge in [end_inset, x_apron / 2, x_apron - end_inset] %}
 {{ screw(wood_screw, apron ~ "-top-screw-" ~ loop.index, apron, "x0-y0", from_edge, 2 - top_thickness, "top", "Drive three screws through the top into each long apron, 2-3/4 in. in from the edge of the top: 6 in. from each end of the apron and one halfway along. Sink the heads flush." if loop.first and apron == "front-apron" else None) }}
+  {% endfor %}
+  {% endfor %}
+  # And the same into the long aprons between them, and two into each rail,
+  # 6 in. from either end of it, or a quarter of the way along a short one.
+  {% set middle_inset = [6, x_clear / 4] | min %}
+  {% for apron in middle_aprons %}
+  {% for from_edge in [middle_inset, x_clear / 2, x_clear - middle_inset] %}
+{{ screw(wood_screw, apron ~ "-top-screw-" ~ loop.index, apron, "x0-y0", from_edge, 2 - top_thickness, "top", "Drive three screws through the top into each of the long aprons between them the same way." if loop.first and apron == middle_aprons[0] else None) }}
+  {% endfor %}
+  {% endfor %}
+  {% set rail_inset = [6, y_gap / 4] | min %}
+  {% for bay in range(longs + 1) %}
+  {% for j in range(1, rails + 1) %}
+  {% set rail = "rail-" ~ (bay + 1) ~ "-" ~ j if longs > 0 else "rail-" ~ j %}
+  {% for from_edge in [rail_inset, y_gap - rail_inset] %}
+{{ screw(wood_screw, rail ~ "-top-screw-" ~ loop.index, rail, "x0-y0", from_edge, 2 - top_thickness, "top", "Drive two screws through the top into each rail, 6 in. from either end of it." if loop.first and bay == 0 and j == 1 else None) }}
+  {% endfor %}
   {% endfor %}
   {% endfor %}

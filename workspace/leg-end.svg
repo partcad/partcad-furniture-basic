@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg width="513.0mm" height="513.0mm" viewBox="-44.5368164063 -44.5368164063 89.0736328125 89.0736328125" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <g transform="scale(1,-1)" stroke-linecap="round">
+    <g fill="none" stroke="rgb(218,165,32)" stroke-width="0.1736328125" id="Visible">
+      <line x1="44.45" y1="44.45" x2="44.45" y2="-44.45" />
+      <line x1="44.45" y1="-44.45" x2="-44.45" y2="-44.45" />
+      <line x1="-44.45" y1="-44.45" x2="-44.45" y2="44.45" />
+      <line x1="-44.45" y1="44.45" x2="44.45" y2="44.45" />
+    </g>
+  </g>
+</svg>
