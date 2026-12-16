@@ -26,16 +26,16 @@ partcad: ">=0.8.167"  # 'map:' on parts, and enrich port expressions over 'with'
 {% set by_species = by_size and partcad_version_at_least("0.10.43") %}
 {% set WOOD = "//pub/std/manufacturing/material/wood:" %}
 #
-# From the release after 0.10.98 a part's manufacturing may be skipped where it
+# From 0.10.100 a part's manufacturing may be skipped where it
 # would take nothing off ('manufacturing: skip'), and name the instance of
 # another part it is made from by its own parameters. So the top is cut in two
 # stages, each skipped at the full size of the sheet: a 96 in. top is not cut
 # to length, and a 96 by 48 in. one is the sheet.
-{% set skips = by_species and partcad_version_at_least("0.10.99") %}
+{% set skips = by_species and partcad_version_at_least("0.10.100") %}
 {% set framing = WOOD ~ "douglas-fir-larch" %}
 {% set panel = WOOD ~ "southern-yellow-pine-plywood" %}
 {% macro of(wood) %}{% if by_species %};material={{ wood }}{% endif %}{% endmacro %}
-{#- The wood a component's stock is: from the release after 0.10.98, which works
+{#- The wood a component's stock is: from 0.10.100, which works
     out a '%...%' in a 'source:', its own - a leg asked for in hem-fir is cut
     from a hem-fir 4x4 - and before it the wood it is declared in. -#}
 {% macro stock_of(wood) %}{% if skips %};material=%material%{% else %}{{ of(wood) }}{% endif %}{% endmacro %}
@@ -71,7 +71,7 @@ docs:
     their products is, so a component is cut from an 8 ft. 4x4 *of Douglas
     fir-larch*, and is bought where that is sold. Both stores sell all three.
     (PartCAD 0.10.43 and later.) A component asked for in another wood - a leg
-    of hem-fir - is cut from stock of that wood (PartCAD after 0.10.98).
+    of hem-fir - is cut from stock of that wood (PartCAD 0.10.100 and later).
 
     ### Bigger desks
 
@@ -88,7 +88,7 @@ docs:
     The top is ripped from the sheet to its width and then cut to its length,
     and a top as wide or as long as the sheet is not: 48 in. deep it is cut
     from the sheet itself, 96 in. long it is the ripped strip, and 96 by 48 it
-    is the sheet (`manufacturing: skip`, PartCAD after 0.10.98).
+    is the sheet (`manufacturing: skip`, PartCAD 0.10.100 and later).
 
     ### Does it hold together?
 
@@ -277,7 +277,7 @@ parts:
 
 {% endif %}
   # The top: a 3/4 in. plywood panel, cut to size out of a 4x8 sheet. Two cuts,
-  # one across each dimension of the sheet: from the release after 0.10.98, in
+  # one across each dimension of the sheet: from 0.10.100, in
   # two stages, ripped to width ('top-strip') and then cut to length, each
   # skipped where the top is as big as the sheet.
   top:

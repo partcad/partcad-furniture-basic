@@ -24,7 +24,7 @@ its screws - and which wood the stock is: the stores say which wood each of
 their products is, so a component is cut from an 8 ft. 4x4 *of Douglas
 fir-larch*, and is bought where that is sold. Both stores sell all three.
 (PartCAD 0.10.43 and later.) A component asked for in another wood - a leg
-of hem-fir - is cut from stock of that wood (PartCAD after 0.10.98).
+of hem-fir - is cut from stock of that wood (PartCAD 0.10.100 and later).
 
 ### Bigger desks
 
@@ -41,7 +41,7 @@ desk still says how it would be framed.) (PartCAD 0.10.43 and later.)
 The top is ripped from the sheet to its width and then cut to its length,
 and a top as wide or as long as the sheet is not: 48 in. deep it is cut
 from the sheet itself, 96 in. long it is the ripped strip, and 96 by 48 it
-is the sheet (`manufacturing: skip`, PartCAD after 0.10.98).
+is the sheet (`manufacturing: skip`, PartCAD 0.10.100 and later).
 
 ### Does it hold together?
 
