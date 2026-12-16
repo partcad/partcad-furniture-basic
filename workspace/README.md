@@ -37,6 +37,11 @@ screws can be driven. A desk 84 in. long gets one rail and one 96 in.
 long two. (A top more than 48 in. deep is cut from no 4x8 sheet; the
 desk still says how it would be framed.) (PartCAD 0.10.43 and later.)
 
+The top is ripped from the sheet to its width and then cut to its length,
+and a top as wide or as long as the sheet is not: 48 in. deep it is cut
+from the sheet itself, 96 in. long it is the ripped strip, and 96 by 48 it
+is the sheet (`manufacturing: skip`, PartCAD after 0.10.98).
+
 ### Does it hold together?
 
 `imperial-desk-1/loaded` asks a physics engine (MuJoCo, through
@@ -48,8 +53,11 @@ without the screws, since no engine models what a screw does. It fails,
 as it is expected to: the top and the block stay on the legs, but nothing
 holds the aprons, which fall from between the legs to the floor. Each
 piece slides at the friction of its wood (`mu`, 0.17 for planed softwood
-in EN 1995-2), and its faces say how each was made - planed, sawn or
-sanded.
+in EN 1995-2). Its faces say how each was made - planed or crosscut,
+sanded or sawn - and which way the grain runs on each, and the wood
+catalogue says how each grips along the grain and across it; MuJoCo
+applies one friction per piece, and the run names the pieces whose faces
+say more.
 
 What that leaves the top to do is asked of it as a stress analysis,
 `holds-a-steel-block` under the top's `fea:`: the loads the simulation
