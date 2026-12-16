@@ -73,13 +73,20 @@ description: |
 {% set stagger = 2 * beam if found.longs > 0 else 0 %}
 {% set found.rails = -1 %}
 {% for n in range(100) %}
-{% if found.rails < 0 and (x_clear - n * beam) / (n + 1) + stagger < param_max_gap %}{% set found.rails = n %}{% endif %}
+{% if found.rails < 0 and (x_clear - n * beam) / (n + 1) + (stagger if n > 0 else 0) < param_max_gap %}{% set found.rails = n %}{% endif %}
 {% endfor %}
 {% endif %}
 {% set longs = found.longs %}
 {% set rails = found.rails %}
 {% set y_gap = (y_clear - longs * beam) / (longs + 1) %}  {# between two long aprons, and so a rail's length #}
 {% set x_gap = (x_clear - rails * beam) / (rails + 1) %}
+{#- A rail takes two screws in each end, driven 4-1/2 in. into it from either
+    side at the same heights, so one shorter than twice that - between long
+    aprons closer than 9 in., which only a 'max_gap' well under the default
+    asks for - has no room for them. Refused like the desks above. -#}
+{% if rails > 0 and y_gap < 2 * (6 - beam) %}
+{{ imperial_desk_1_max_gap_must_leave_rails_at_least_9_in_long() }}
+{% endif %}
 {#- The long aprons a rail can butt against, front to back, by their names in
     this file and where each one's inside face (the one towards the back) is
     measured from: the front apron from its right end, the others from their

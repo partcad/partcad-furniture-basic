@@ -23,7 +23,8 @@ the colour they are drawn in, what they weigh - 41 kg for the desk, before
 its screws - and which wood the stock is: the stores say which wood each of
 their products is, so a component is cut from an 8 ft. 4x4 *of Douglas
 fir-larch*, and is bought where that is sold. Both stores sell all three.
-(PartCAD 0.10.43 and later.)
+(PartCAD 0.10.43 and later.) A component asked for in another wood - a leg
+of hem-fir - is cut from stock of that wood (PartCAD after 0.10.98).
 
 ### Bigger desks
 
