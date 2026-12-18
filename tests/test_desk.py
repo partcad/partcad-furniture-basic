@@ -22,6 +22,7 @@ import itertools
 import pathlib
 
 import partcad as pc
+from partcad.geom import Location
 import pytest
 from packaging.version import Version
 
@@ -114,27 +115,12 @@ def _middle_aprons(links) -> list:
 #
 
 
-def _matrix(location):
-    """A 3x4 matrix of an OCP or build123d location."""
-    wrapped = getattr(location, "wrapped", location)
-    transformation = wrapped.Transformation() if hasattr(wrapped, "Transformation") else wrapped
-    return [[transformation.Value(row, column) for column in range(1, 5)] for row in range(1, 4)]
-
-
-def _compose(a, b):
-    out = []
-    for row in range(3):
-        out.append(
-            [sum(a[row][k] * b[k][column] for k in range(3)) + (a[row][3] if column == 3 else 0) for column in range(4)]
-        )
-    return out
-
-
-def _apply(m, point):
-    return [sum(m[row][k] * point[k] for k in range(3)) + m[row][3] for row in range(3)]
-
-
-_IDENTITY = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]
+# Where a link is placed is a 'partcad.geom.Location': a rotation and a
+# translation kept in pure Python, composed with '*' and applied with
+# 'transform_point'. Its '.wrapped' is the OCCT object, which needs OCP - the CAD
+# kernel, which the PartCAD wheel does not bring and which these tests do not
+# need: what a part is, is built in its sandbox.
+_IDENTITY = Location()
 
 
 class Box:
@@ -162,7 +148,7 @@ def _boxes(ctx, **params) -> dict:
         await assembly.do_instantiate()
         for child in assembly.children:
             name = child.name or getattr(child.item, "name", "?")
-            placed = _compose(m, _matrix(child.location))
+            placed = m * child.location
             item = child.item
             if getattr(item, "kind", "") in ("assembly", "scene") or hasattr(item, "children"):
                 await walk(item, placed, prefix + name + "/", found)
@@ -170,7 +156,7 @@ def _boxes(ctx, **params) -> dict:
             if _is_screw(name):
                 continue
             box = await item.get_bounding_box_async(ctx)
-            corners = [_apply(placed, corner) for corner in itertools.product(*zip(box[:3], box[3:]))]
+            corners = [placed.transform_point(corner) for corner in itertools.product(*zip(box[:3], box[3:]))]
             found[prefix + name] = Box(
                 [min(corner[axis] for corner in corners) / INCH for axis in range(3)],
                 [max(corner[axis] for corner in corners) / INCH for axis in range(3)],
