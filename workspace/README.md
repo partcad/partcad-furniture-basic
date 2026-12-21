@@ -81,6 +81,7 @@ with the rest (or `pc render -t html -a :imperial-desk-1` for a web page).
 pc inspect :imperial-desk-1
 pc inspect -p length=60 -p width=30 -p height=30 :imperial-desk-1
 pc inspect -p length=90 :imperial-desk-1                # with a rail under the top
+pc inspect -p length=96 -p width=60 :imperial-desk-1   # a long apron, and two rails each side of it
 pc qual test -f manufacturability :imperial-desk-1
 pc qual test --simulation -S imperial-desk-1/loaded    # fails: see above
 pc cae fea -f holds-a-steel-block :top                 # fails: see above
@@ -91,6 +92,19 @@ pc supply quote --provider //pub/svc/commerce/lowes:lowes :imperial-desk-1
 Without `--provider`, each line is bought from the first of the two stores
 that has it; `--cheapest` asks both what each line costs and buys it
 where it is cheaper.
+
+Asked for through `//pub`, the desk is the one your copy of the index pins.
+PartCAD downloads the index once and goes on reading that copy until
+`pc update` is run in the package that depends on it, so a copy older than
+the extra supports gives a desk without them however long it is. And the
+index's `main`, which a released PartCAD reads, pins this package from
+before them until PartCAD 0.10.100 is on PyPI; its `devel` pins it now
+(`PC_DEVEL_INDEX=true`).
+
+The tests in `tests/` build the desk from a checkout of this repository and
+check what it is made of and where its supports go - how many of each, and
+that every gap they leave is under `max_gap`. From the root of the
+checkout, with PartCAD installed: `PC_DEVEL_INDEX=true pytest -v tests`.
 
 
 ## Assemblies
